@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="./icon.svg" alt="Cognitive Board of Directors" width="72" height="72" />
+</p>
+
 # Cognitive Board of Directors (Agent Skills)
 
 A portable Markdown skill suite implementing the **Cognitive Board of Directors** strict 3-stage decision pipeline across isolated sub-agents. Designed **Antigravity-first** (T3 Code `delegate_task` + `invoke_subagent`) with cross-model and cross-harness routing (`Agent`, `spawn_agent`, OpenCode, Claude, Codex).
