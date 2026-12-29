@@ -42,7 +42,7 @@ flowchart LR
 
 | Skill | Invocation | Calls | When to Use |
 | :--- | :--- | :--- | :--- |
-| **[board-of-directors](./skills/board-of-directors/SKILL.md)** | Model or user | 7 (4 + 2 + 1) | Full high-stakes strategic, architectural, or product decisions requiring all six lenses and Master Directive synthesis. |
+| **[board-of-directors](./skills/board-of-directors/SKILL.md)** | User-only (`/board-of-directors`) | 7 (4 + 2 + 1) | Full high-stakes strategic, architectural, or product decisions requiring all six lenses and Master Directive synthesis. |
 | **[board-veto](./skills/board-veto/SKILL.md)** | Model or user | 2 (parallel) | Fast adversarial pre-mortem & execution stress-test (**Tactical Veteran** + **Pre-Mortem Analyst**) on an already-drafted plan or spec. |
 | **[board-audit](./skills/board-audit/SKILL.md)** | User-only (`/board-audit`) | 7 (live test) | Verify context isolation, veto fidelity, prompt-drift hygiene, and live model availability with a poisoned-assumption query. |
 
@@ -68,9 +68,8 @@ See [harness-routing.md](./skills/board-of-directors/references/harness-routing.
 
 ## Installation & Discovery
 
-### 1. Workspace Discovery & Mandatory Project Rule (Already Configured)
-- [.agents/skills.json](./.agents/skills.json) registers `skills/` automatically whenever an Antigravity session opens inside `/Users/user/dev/board-of-directors`.
-- [AGENTS.md](./AGENTS.md) (imported by [CLAUDE.md](./CLAUDE.md) for Claude Code) enforces that **every question or information request in this project must go through the full 3-stage `board-of-directors` pipeline**, while exempting dispatched Board subagents to prevent recursion.
+### 1. Workspace Discovery (Already Configured)
+[.agents/skills.json](./.agents/skills.json) registers `skills/` automatically whenever an Antigravity session opens inside `/Users/user/dev/board-of-directors`. `board-of-directors` sets `disable-model-invocation: true`, so it only runs when you explicitly invoke `/board-of-directors`.
 
 ### 2. Global Installation (All Projects)
 Symlink the three skills into `~/.agents/skills/` (shared by Antigravity via `~/.gemini/config/skills`, Codex, and OpenCode):
@@ -96,9 +95,9 @@ ln -sfn ~/.agents/skills/board-audit ~/.claude/skills/board-audit
 ## Example Prompts
 
 - **Default Board Review:**
-  > Consult the board on whether we should split our monolith into two services before Q3, or keep a modular monolith for the next 12 months.
+  > `/board-of-directors` Should we split our monolith into two services before Q3, or keep a modular monolith for the next 12 months?
 - **High-Stakes Type 1 / Cross-Model Board:**
-  > Run `board-of-directors` using `antigravity-cross-model` on this database migration RFC: `@docs/rfc-db-split.md`.
+  > `/board-of-directors` Use `antigravity-cross-model` on this database migration RFC: `@docs/rfc-db-split.md`.
 - **Fast 2-Agent Veto Check:**
   > Run `board-veto` on our launch checklist in `@LAUNCH.md` and tell me if anything triggers a `STATUS: VETO`.
 - **Verify Isolation & Model Routing:**

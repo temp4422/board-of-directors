@@ -1,10 +1,7 @@
 ---
 name: board-of-directors
-description: >-
-  Convene a 6-director Cognitive Board of Directors (3-stage isolated fan-out,
-  adversarial veto pass, and flagship synthesis) across routed AI models and
-  harnesses. Use for high-stakes decisions, strategic trade-offs, architecture
-  proposals, goal planning, or when the user asks to "consult the board".
+description: Convene a 6-director Cognitive Board of Directors (3-stage isolated fan-out, adversarial veto pass, and flagship synthesis) across routed AI models and harnesses.
+disable-model-invocation: true
 ---
 
 # Cognitive Board of Directors
