@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Zero-dependency structural, parity, and regression checks for /bod."""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+SKILL = ROOT / "skills" / "bod" / "SKILL.md"
+OPENAI_YAML = ROOT / "skills" / "bod" / "agents" / "openai.yaml"
+STANDALONE = ROOT / "STANDALONE.md"
+EVALS = ROOT / "evals" / "cases.md"
+README = ROOT / "README.md"
+ICON = ROOT / "icon.svg"
+LICENSE = ROOT / "LICENSE"
+
+ROLE_NAMES = [
+    "Strategist",
+    "Quant / Decision Theorist",
+    "Systems & Regret Analyst",
+    "Historical Contextualist",
+    "Execution Realist",
+    "Pre-Mortem Analyst",
+]
+
+REQUIRED_BRIEF_MARKERS = [
+    "**Safeguards**",
+    "**Crux:**",
+    "**Next Test:**",
+    "**Board Takeaways**",
+    "high-risks: <none | N addressed | N (K dismissed)>",
+]
+
+SEVERITY_MARKERS = ["`HIGH`", "`MED`", "`LOW`"]
+
+BANNED_PATTERNS = [
+    (r"150[–-]200|75[–-]120|250[–-]350", "arbitrary word-range cap"),
+    (r"STATUS:\s*VETO|BLOCKED \(VETO\)", "retired hard-veto syntax"),
+    (r"Ethical Philosopher|Tactical Veteran|Pragmatic Realist", "retired role name"),
+    (r"\bneon\b|\bhelium\b", "hardcoded host codename"),
+    (r"BOD \|.*models:", "model info leaked in footer"),
+    (r"high-risks:\s*0/0", "ambiguous 0/0 risk counter"),
+]
+
+
+def fail(errors: list[str], msg: str) -> None:
+    errors.append(msg)
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    for path in (SKILL, OPENAI_YAML, STANDALONE, EVALS, README, ICON, LICENSE):
+        if not path.is_file():
+            fail(errors, f"Missing required file: {path.relative_to(ROOT)}")
+
+    if errors:
+        for e in errors:
+            print(f"FAIL: {e}", file=sys.stderr)
+        return 1
+
+    skill_text = SKILL.read_text(encoding="utf-8")
+    openai_text = OPENAI_YAML.read_text(encoding="utf-8")
+    standalone_text = STANDALONE.read_text(encoding="utf-8")
+    evals_text = EVALS.read_text(encoding="utf-8")
+    readme_text = README.read_text(encoding="utf-8")
+
+    # 1. Frontmatter & Codex policy
+    if "name: bod" not in skill_text or "disable-model-invocation: true" not in skill_text:
+        fail(errors, "SKILL.md missing required frontmatter (name: bod, disable-model-invocation: true)")
+    if "allow_implicit_invocation: false" not in openai_text:
+        fail(errors, "agents/openai.yaml missing policy.allow_implicit_invocation: false")
+
+    # 2. SVG XML validity
+    try:
+        ET.parse(ICON)
+    except ET.ParseError as exc:
+        fail(errors, f"icon.svg invalid XML: {exc}")
+
+    # 3. README relative links
+    md_links = re.findall(r"\[[^\]]+\]\((\./[^)#]+)\)", readme_text)
+    img_links = re.findall(r'src="(\./[^"]+)"', readme_text)
+    for rel in md_links + img_links:
+        if not (ROOT / rel).exists():
+            fail(errors, f"Broken README link: {rel}")
+
+    # 4. SKILL.md <-> STANDALONE.md parity
+    for role in ROLE_NAMES:
+        if role not in skill_text:
+            fail(errors, f"SKILL.md missing role: {role}")
+        if role not in standalone_text:
+            fail(errors, f"STANDALONE.md missing role: {role}")
+
+    for marker in REQUIRED_BRIEF_MARKERS:
+        if marker not in skill_text:
+            fail(errors, f"SKILL.md missing brief marker: {marker}")
+        if marker not in standalone_text:
+            fail(errors, f"STANDALONE.md missing brief marker: {marker}")
+
+    for sev in SEVERITY_MARKERS:
+        if sev not in skill_text:
+            fail(errors, f"SKILL.md missing severity anchor: {sev}")
+        if sev not in standalone_text:
+            fail(errors, f"STANDALONE.md missing severity anchor: {sev}")
+
+    # 5. STANDALONE.md single-context safety checks
+    for pat, label in [
+        (r"Explicit-only \(/bod\)|Run only when explicitly invoked", "/bod-only refusal trap"),
+        (r'Reply "minutes"|`"minutes"`', 'false "minutes" stored-trace promise'),
+    ]:
+        if re.search(pat, standalone_text):
+            fail(errors, f"STANDALONE.md contains {label}")
+
+    # 6. OpenCode config check in README
+    if re.search(r'"bod"\s*:\s*"deny"', readme_text) or '"effect": "deny"' in readme_text:
+        fail(errors, 'README.md still uses blocking "deny" instead of "ask" for OpenCode')
+
+    # 7. Global regression scan
+    targets = [SKILL, OPENAI_YAML, STANDALONE, EVALS, README, ICON]
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        for pat, label in BANNED_PATTERNS:
+            match = re.search(pat, text)
+            if match:
+                fail(errors, f"{path.relative_to(ROOT)} contains {label}: {match.group(0)!r}")
+
+    if errors:
+        for e in errors:
+            print(f"FAIL: {e}", file=sys.stderr)
+        return 1
+
+    print(f"Checked {len(targets) + 1} files, {len(md_links) + len(img_links)} README links, {len(ROLE_NAMES)} role parity checks.")
+    print("ALL CHECKS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
