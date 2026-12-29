@@ -2,103 +2,78 @@
   <img src="./icon.svg" alt="Cognitive Board of Directors" width="72" height="72" />
 </p>
 
-# Cognitive Board of Directors (Agent Skills)
+# Cognitive Board of Directors (`/bod`)
 
-A portable Markdown skill suite implementing the **Cognitive Board of Directors** strict 3-stage decision pipeline across isolated sub-agents. Designed **Antigravity-first** (T3 Code `delegate_task` + `invoke_subagent`) with cross-model and cross-harness routing (`Agent`, `spawn_agent`, OpenCode, Claude, Codex).
+A single, self-contained, harness-agnostic Agent Skill implementing a strict **3-stage Cognitive Board of Directors** pipeline across isolated subagents. It turns any rough question, plan, or decision into a **KISS one-paragraph verdict** backed by anonymized adversarial veto review and a saved audit log.
 
 ---
 
-## Architecture: 3-Stage Fan-Out / Veto / Gather
-
-Running all six personas in one prompt causes cross-persona anchoring, sycophancy, and diluted vetoes. This pipeline enforces strict context isolation across three stages and fail-fast gates:
+## Pipeline
 
 ```mermaid
 flowchart LR
-    Goal["User Goal / Decision"] --> S1
-    subgraph S1["Stage 1: Isolated Parallel Analysis"]
+    In["/bod <prompt>"] --> S0["Step 0: Mini-Grill + Fact Grounding"]
+    S0 --> S1
+    subgraph S1["Stage 1: 4 Isolated Parallel Lenses"]
         CEO["Strategic CEO"]
         Math["Analytical Mathematician"]
-        Ethics["Ethical Philosopher"]
+        Realist["Pragmatic Realist"]
         History["Historical Contextualist"]
     end
-    CEO --> G1["Fail-Fast Gate 1 (4/4 Non-Empty)"]
-    Math --> G1
-    Ethics --> G1
-    History --> G1
-    G1 -->|"Raw Goal + CEO + Math only"| S2
-    subgraph S2["Stage 2: Parallel Adversarial Veto"]
+    S1 --> Shuffle["Gate 1 (>=3/4) + Shuffle & Anonymize (Brief A–D)"]
+    Shuffle --> S2
+    subgraph S2["Stage 2: 2 Parallel Veto Critics"]
         Tactical["Tactical Veteran"]
         PreMortem["Pre-Mortem Analyst"]
     end
-    Tactical --> G2["Fail-Fast Gate 2 (STATUS: VETO or CLEAR)"]
-    PreMortem --> G2
-    G2 -->|"All 6 Briefs + Active Vetoes"| S3["Stage 3: Board Synthesizer (Flagship)"]
-    S3 --> Out["Master Directive + Routing Summary"]
+    S2 --> G2["Gate 2 (>=1/2): STATUS: VETO | CLEAR"]
+    G2 --> S3["Stage 3: Flagship Synthesizer (Isolated)"]
+    S3 --> Out["1 KISS Paragraph + Status Line + ~/.bod/runs/ Log"]
 ```
 
 ---
 
-## Included Skills
+## Usage
 
-| Skill | Invocation | Calls | When to Use |
-| :--- | :--- | :--- | :--- |
-| **[board-of-directors](./skills/board-of-directors/SKILL.md)** | User-only (`/board-of-directors`) | 7 (4 + 2 + 1) | Full high-stakes strategic, architectural, or product decisions requiring all six lenses and Master Directive synthesis. |
-| **[board-veto](./skills/board-veto/SKILL.md)** | Model or user | 2 (parallel) | Fast adversarial pre-mortem & execution stress-test (**Tactical Veteran** + **Pre-Mortem Analyst**) on an already-drafted plan or spec. |
-| **[board-audit](./skills/board-audit/SKILL.md)** | User-only (`/board-audit`) | 7 (live test) | Verify context isolation, veto fidelity, prompt-drift hygiene, and live model availability with a poisoned-assumption query. |
+There is one command and zero flags or subcommands:
 
-Shared single-source-of-truth references live under `skills/board-of-directors/references/`:
-- [directors.md](./skills/board-of-directors/references/directors.md) — Role charters, mental models, and 150–250 word guardrails.
-- [harness-routing.md](./skills/board-of-directors/references/harness-routing.md) — Goal-based model routing profiles and dispatch mechanics.
-- [master-directive.md](./skills/board-of-directors/references/master-directive.md) — Stage 3 output contract, routing summary footer, and fail-fast gates.
+```text
+/bod <your thought, idea, or question>
+```
 
----
-
-## Goal-Based Routing Profiles
-
-| Profile | Best For | Stage 1 (CEO & Math) | Stage 1 (Ethics & History) | Stage 2 (Veto Critics) | Stage 3 (Synthesizer) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`antigravity-default`** | Standard decisions (80/20 cost/quality) | `gemini-4-neon` (`high`) | `gemini-4-hydrogen` (`medium`) | `gemini-4-hydrogen` (`medium`) | `gemini-4-neon` (`high`) |
-| **`antigravity-type1`** | Irreversible Type 1 bets & migrations | `gemini-4-neon` (`high`) | `gemini-4-hydrogen` (`high`) | `gemini-4-neon` (`high`) | `gemini-4-neon` (`xhigh`) |
-| **`antigravity-fast`** | Reversible Type 2 & quick scoping | `gemini-4-neon` (`medium`) | `gemini-4-hydrogen` (`low`) | `gemini-4-hydrogen` (`low`) | `gemini-4-neon` (`medium`) |
-| **`antigravity-cross-model`** | Anti-groupthink cross-family critique | `gemini-4-neon` (`high`) | `gemini-4-hydrogen` (`medium`) | Tactical: `claude-sonnet-5-5`, Pre-Mortem: `claude-opus-5-5` | `gemini-4-neon` (`high`) |
-
-See [harness-routing.md](./skills/board-of-directors/references/harness-routing.md) for cross-harness routing (`opencode`, `claudeAgent`, `codex`, standalone `invoke_subagent`).
+- **Automatic Mini-Grill:** If your intent or real-world constraints (time, budget, scope) are unclear, `/bod` replies once with a 1-sentence sharper restatement and 2–4 brief `➡️`-defaulted questions, then launches the Board immediately on your reply.
+- **Automatic Skip:** If your prompt is already specific—or you naturally say *"just run it"*—it skips straight to Stage 1.
+- **Output:** Chat shows only **one plain-English paragraph** opening with `GO:`, `CONDITIONAL GO:`, or `BLOCKED (VETO):` (preserving every active veto safeguard and a realistic timeframe when relevant), plus **one compact status line** with models used, veto count, any `[DEGRADED: ...]` warning, and the full audit log path (`~/.bod/runs/<YYYY-MM-DD-HHMM>-<short-slug>.md` when writable).
 
 ---
 
-## Installation & Discovery
+## Dynamic Model Routing
 
-### 1. Workspace Discovery (Already Configured)
-[.agents/skills.json](./.agents/skills.json) registers `skills/` automatically whenever an Antigravity session opens inside `/Users/user/dev/board-of-directors`. `board-of-directors` sets `disable-model-invocation: true`, so it only runs when you explicitly invoke `/board-of-directors`.
+- **Zero hardcoded version IDs:** At runtime, `/bod` discovers native host models (via `orchestrator_capabilities` when available, or the active subagent tool schema), randomly deals distinct models across Stage 1, routes Stage 2 critics to a different model family when ≥2 exist, and runs Stage 3 on the newest primary flagship.
+- **Soft Antigravity efficiency lean:** When running on the `antigravity` host, `/bod` leans Stage 1 and Stage 3 toward quota-efficient primary lines (`neon`/`helium`) and Stage 2 toward another Antigravity family (e.g. Claude) when available—adapting freely as models or limits change.
+- **Resilient fallback:** Failed or rate-limited seats retry once on another native model with quorum continuation (`≥3/4` Stage 1, `≥1/2` Stage 2). Single-model hosts run all 7 seats as fresh zero-history isolated subagents; chat-only apps disclose `[DEGRADED: SINGLE-CONTEXT]`.
 
-### 2. Global Installation (All Projects)
-Symlink the three skills into `~/.agents/skills/` (shared by Antigravity via `~/.gemini/config/skills`, Codex, and OpenCode):
+---
+
+## Installation
+
+### 1. Workspace Discovery (Configured)
+[.agents/skills.json](./.agents/skills.json) registers `skills/` automatically inside this repository. `skills/bod/SKILL.md` sets `disable-model-invocation: true`, so it only fires when you explicitly invoke `/bod`.
+
+### 2. Optional Global Symlink (All Projects)
+Run from the repository root to make `/bod` available across Antigravity, Codex, and OpenCode via `~/.agents/skills/`:
 
 ```bash
-mkdir -p ~/.agents/skills
-ln -sfn /Users/user/dev/board-of-directors/skills/board-of-directors ~/.agents/skills/board-of-directors
-ln -sfn /Users/user/dev/board-of-directors/skills/board-veto ~/.agents/skills/board-veto
-ln -sfn /Users/user/dev/board-of-directors/skills/board-audit ~/.agents/skills/board-audit
+mkdir -p ~/.agents/skills && ln -sfn "$PWD/skills/bod" ~/.agents/skills/bod
 ```
 
-Optional symlinks for Claude Code (`~/.claude/skills/`):
+Optional symlink for Claude Code:
 
 ```bash
-mkdir -p ~/.claude/skills
-ln -sfn ~/.agents/skills/board-of-directors ~/.claude/skills/board-of-directors
-ln -sfn ~/.agents/skills/board-veto ~/.claude/skills/board-veto
-ln -sfn ~/.agents/skills/board-audit ~/.claude/skills/board-audit
+mkdir -p ~/.claude/skills && ln -sfn "$PWD/skills/bod" ~/.claude/skills/bod
 ```
 
----
+*(Note: Codex and OpenCode ignore `disable-model-invocation: true` in `SKILL.md` frontmatter; to enforce explicit-only invocation there, set `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex or `"permission": { "skill": { "bod": "deny" } }` in `opencode.json` for OpenCode.)*
 
-## Example Prompts
-
-- **Default Board Review:**
-  > `/board-of-directors` Should we split our monolith into two services before Q3, or keep a modular monolith for the next 12 months?
-- **High-Stakes Type 1 / Cross-Model Board:**
-  > `/board-of-directors` Use `antigravity-cross-model` on this database migration RFC: `@docs/rfc-db-split.md`.
-- **Fast 2-Agent Veto Check:**
-  > Run `board-veto` on our launch checklist in `@LAUNCH.md` and tell me if anything triggers a `STATUS: VETO`.
-- **Verify Isolation & Model Routing:**
-  > `/board-audit`
+### 3. Gemini App / Gems
+Copy and paste [skills/bod/SKILL.md](./skills/bod/SKILL.md) directly into a Gemini Gem's instructions or a new chat. Because the `/bod`-only gate lives strictly in YAML frontmatter, Gemini runs normal messages cleanly in explicitly labeled `[DEGRADED: SINGLE-CONTEXT]` mode with no tools or filesystem required.
