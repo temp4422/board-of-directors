@@ -1,0 +1,45 @@
+# Decision Record: <Short Decision Title>
+
+- **Date:** YYYY-MM-DD
+- **Status:** Proposed | Accepted | Superseded
+- **Confidence:** High | Medium | Low
+- **High Risks:** <none | N addressed | N addressed, K dismissed | K dismissed>
+
+## Context
+
+**Decision:** <Neutralized decision statement>
+
+- **[FACTS]** <Key pinned facts and standing profile constraints>
+- **[ASSUMPTIONS]** <Unverified or inferred assumptions, including any `[UNVERIFIED — NO LIVE SEARCH]` items>
+
+## Verdict & Rationale
+
+**<1 short, plain-English Verdict sentence>**
+
+<2–3 concise sentences covering core rationale, main trade-off, and realistic timeframe when relevant.>
+
+## Safeguards & Risk Disposition
+
+1. <1–3 crisp one-sentence preconditions covering material risks only; write "None beyond standard execution." if clear.>
+
+*(If any critic `HIGH` risk was dismissed, list each here: `Dismissed HIGH risk (<Role>): [fact|reversible|neutralized] <1-line reason>`)*
+
+## Crux
+
+*(Include this section only when Confidence is Medium/Low or perspectives meaningfully clash; omit on clear aligned High-confidence calls.)*
+
+<Single load-bearing belief or value trade-off driving the split.>
+
+## Next Test & Kill-Criterion
+
+- **Next Test:** <Single cheapest high-VoI check>
+- **Flip if:** <Observable kill-criterion>
+
+## Board Takeaways
+
+- **Strategist:** <1 crisp line>
+- **Quant:** <1 crisp line>
+- **Systems & Regret:** <1 crisp line>
+- **Historian:** <1 crisp line>
+- **Execution Realist:** <1 crisp line>
+- **Pre-Mortem:** <1 crisp line>

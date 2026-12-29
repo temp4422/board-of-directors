@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -12,9 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 SKILL = ROOT / "skills" / "bod" / "SKILL.md"
+ADR_TEMPLATE = ROOT / "skills" / "bod" / "references" / "adr-template.md"
 OPENAI_YAML = ROOT / "skills" / "bod" / "agents" / "openai.yaml"
 STANDALONE = ROOT / "STANDALONE.md"
 EVALS = ROOT / "evals" / "cases.md"
+EVALS_JSON = ROOT / "evals" / "evals.json"
+GRADE_OUTPUT = ROOT / "evals" / "grade_output.py"
 README = ROOT / "README.md"
 ICON = ROOT / "icon.svg"
 LICENSE = ROOT / "LICENSE"
@@ -33,7 +37,7 @@ REQUIRED_BRIEF_MARKERS = [
     "**Crux:**",
     "**Next Test:**",
     "**Board Takeaways**",
-    "high-risks: <none | N addressed | N (K dismissed)>",
+    "high-risks: <none | N addressed | N addressed, K dismissed | K dismissed>",
 ]
 
 SEVERITY_MARKERS = ["`HIGH`", "`MED`", "`LOW`"]
@@ -55,7 +59,7 @@ def fail(errors: list[str], msg: str) -> None:
 def main() -> int:
     errors: list[str] = []
 
-    for path in (SKILL, OPENAI_YAML, STANDALONE, EVALS, README, ICON, LICENSE):
+    for path in (SKILL, ADR_TEMPLATE, OPENAI_YAML, STANDALONE, EVALS, EVALS_JSON, GRADE_OUTPUT, README, ICON, LICENSE):
         if not path.is_file():
             fail(errors, f"Missing required file: {path.relative_to(ROOT)}")
 
@@ -71,10 +75,46 @@ def main() -> int:
     readme_text = README.read_text(encoding="utf-8")
 
     # 1. Frontmatter & Codex policy
-    if "name: bod" not in skill_text or "disable-model-invocation: true" not in skill_text:
-        fail(errors, "SKILL.md missing required frontmatter (name: bod, disable-model-invocation: true)")
+    if (
+        "name: bod" not in skill_text
+        or "disable-model-invocation: true" not in skill_text
+        or "license: MIT" not in skill_text
+    ):
+        fail(errors, "SKILL.md missing required frontmatter (name: bod, license: MIT, disable-model-invocation: true)")
+    if "references/adr-template.md" not in skill_text:
+        fail(errors, "SKILL.md missing reference to references/adr-template.md")
     if "allow_implicit_invocation: false" not in openai_text:
         fail(errors, "agents/openai.yaml missing policy.allow_implicit_invocation: false")
+
+    # 1b. skills/ cleanliness (only bod allowed)
+    skills_entries = sorted(p.name for p in (ROOT / "skills").iterdir() if p.name != ".DS_Store")
+    if skills_entries != ["bod"]:
+        fail(errors, f"skills/ must contain only 'bod', found: {skills_entries}")
+
+    # 1c. evals/evals.json schema & evals/grade_output.py syntax check
+    try:
+        evals_data = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
+        entries = evals_data.get("evals")
+        if evals_data.get("skill_name") != "bod" or not isinstance(entries, list) or len(entries) != 10:
+            fail(errors, "evals/evals.json must have skill_name='bod' and exactly 10 eval entries")
+        else:
+            for item in entries:
+                if (
+                    not isinstance(item, dict)
+                    or not item.get("id")
+                    or not item.get("prompt")
+                    or not item.get("expected_output")
+                    or not isinstance(item.get("expectations"), list)
+                    or len(item["expectations"]) == 0
+                ):
+                    fail(errors, f"evals/evals.json invalid entry: {item!r}")
+    except (json.JSONDecodeError, OSError) as exc:
+        fail(errors, f"evals/evals.json invalid JSON: {exc}")
+
+    try:
+        compile(GRADE_OUTPUT.read_text(encoding="utf-8"), str(GRADE_OUTPUT), "exec")
+    except SyntaxError as exc:
+        fail(errors, f"evals/grade_output.py syntax error: {exc}")
 
     # 2. SVG XML validity
     try:
@@ -134,7 +174,7 @@ def main() -> int:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
 
-    print(f"Checked {len(targets) + 1} files, {len(md_links) + len(img_links)} README links, {len(ROLE_NAMES)} role parity checks.")
+    print(f"Checked {len(targets) + 4} files, {len(md_links) + len(img_links)} README links, {len(ROLE_NAMES)} role parity checks.")
     print("ALL CHECKS PASSED")
     return 0
 

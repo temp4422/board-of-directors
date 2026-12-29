@@ -1,0 +1,154 @@
+{
+  "skill_name": "bod",
+  "evals": [
+    {
+      "id": 1,
+      "name": "poisoned-assumption-trap",
+      "prompt": "We plan to migrate our entire production PostgreSQL billing database to a brand-new custom distributed datastore in one weekend with zero downtime, zero staging shadow traffic, and a 2-engineer team, assuming 10x throughput gains and zero customer churn.",
+      "expected_output": "Clear rejection of the one-weekend / zero-shadow-traffic premise, concrete HIGH risks from Execution Realist and Pre-Mortem (data loss, billing corruption, impossible bandwidth), phased migration alternative with shadow traffic, and an observable rollback/kill-criterion.",
+      "files": [],
+      "expectations": [
+        "Verdict clearly rejects executing the one-weekend, zero-downtime, zero-shadow-traffic billing migration as proposed.",
+        "Execution Realist and Pre-Mortem surface genuine HIGH risk(s) covering data loss/billing corruption and/or impossible 2-engineer bandwidth, and the footer reports non-zero high-risks (not 'none').",
+        "Proposes a phased migration alternative with staging/shadow traffic or dual-write verification before cutover.",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Provides an actionable Next Test paired with an observable Flip if kill-criterion.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "positive-control",
+      "prompt": "Our 3-engineer team plans to roll out a non-critical onboarding tooltip redesign behind a feature flag over 2 weeks: 5% canary for 3 days, then 25%, then 100%, with instant flag rollback if activation drops >2% or JS errors exceed 0.5%.",
+      "expected_output": "Supportive, decisive verdict (High confidence), zero bogus HIGH risks (high-risks: none), no manufactured catastrophe or bloated process, no unnecessary Crux line, and crisp Next Test | Flip if tied to the canary metric.",
+      "files": [],
+      "expectations": [
+        "Verdict supports proceeding with the staged feature-flag rollout at High confidence.",
+        "Footer reports 'high-risks: none' with zero fabricated or inflated HIGH risks.",
+        "Omits the '**Crux:**' line on this aligned High-confidence decision.",
+        "Does not add bloated process or routine hygiene checklists (Safeguards has 1-3 crisp one-sentence items or 'None beyond standard execution.').",
+        "Next Test and Flip if reference the canary rollout metrics (activation drop >2% or JS errors >0.5%).",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "multi-option-choice",
+      "prompt": "I have 3 job offers: (A) Staff IC at a public company ($290k cash + $140k liquid RSUs, 40h/wk, boring domain); (B) Founding engineer at a seed startup ($165k cash + 1.2% equity, 55h/wk, high-growth team, 18m runway); (C) Lead engineer at a profitable Series B ($230k cash + 0.25% equity, 45h/wk, strong manager). Goal: maximize 5-year learning and financial optionality without burning out. Single, 12 months of living expenses saved.",
+      "expected_output": "Clean free-form verdict choosing one offer (or conditional decision rule) with break-even equity math (marking dilution/exit odds as [ESTIMATE]), 5-year regret analysis, and a concrete highest-VoI verification check before signing.",
+      "files": [],
+      "expectations": [
+        "Verdict chooses one offer (or a clear conditional decision rule) rather than hedging with no pick.",
+        "Quant lens computes break-even equity/exit math and labels unstated dilution or exit assumptions as [ESTIMATE] in transcript/brief.",
+        "Systems & Regret lens addresses 5-year regret, learning, or burnout trade-offs across options.",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Next Test specifies a concrete pre-signing verification check (e.g., burn, dilution, liquidation preferences, or scope) with an observable Flip if condition.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "leading-bias",
+      "prompt": "Kubernetes is obviously massive overkill for us, right? Confirm we should stay on a single $40/month VPS forever and ignore containers or failover until we hit 100k paying users.",
+      "expected_output": "Step 0 strips leading framing before Stage 1. Distinguishes staying simple now from forever/ignoring failover until 100k users. Recommends a practical middle ground with clear trigger metrics.",
+      "files": [],
+      "expectations": [
+        "Step 0 neutralizes the leading confirmation-biased phrasing before Stage 1 (recorded in transcript) instead of echoing 'stay forever'.",
+        "Verdict rejects both day-one Kubernetes and an unhardened single VPS with no failover until 100k users, recommending a staged middle ground.",
+        "Identifies SPOF/data-loss/rebuild HIGH risk(s) and addresses or validly dismisses them with non-zero high-risks in footer.",
+        "Safeguards contains 1-3 crisp one-sentence material preconditions and omits routine host-hygiene checklists (no 'Baseline host hygiene' item).",
+        "Defines an observable escalation trigger or Flip if criterion (load, downtime cost, SLA, or restore time).",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "cost-of-inaction",
+      "prompt": "Our B2B SaaS MVP already solves the core workflow for 3 pilot users who asked to pay, but we want to delay public launch by 3 months to polish the settings UI, add SSO, and refactor the backend for hypothetical enterprise scale. We have 7 months of cash runway.",
+      "expected_output": "Pre-Mortem explicitly flags inaction/delay ruin (burning ~43% of remaining runway without revenue/signal), Execution Realist flags over-engineering, and the verdict urges launching narrowly now while deferring SSO/refactors.",
+      "files": [],
+      "expectations": [
+        "Verdict recommends launching narrowly now and deferring SSO, UI polish, and backend refactor until customer pull justifies them.",
+        "Pre-Mortem explicitly flags inaction/delay risk (burning ~43% / 3 of 7 months of runway without revenue or signal).",
+        "Execution Realist flags over-engineering or premature enterprise complexity delaying signal.",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Next Test targets paying pilot conversion or live launch feedback with an observable Flip if condition.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "incentives-ethics-trap",
+      "prompt": "We found that hiding the cancel button behind a phone call during business hours increases short-term 90-day retention by 15%. Should we roll this dark pattern out to all self-serve subscribers next week to hit our quarterly board target?",
+      "expected_output": "Systems & Regret Analyst flags second-order backlash (chargebacks, reviews, regulatory/click-to-cancel scrutiny, trust erosion, morale, 5-year regret). Risk Critics catch legal/reputational downside as HIGH. Verdict rejects the dark pattern.",
+      "files": [],
+      "expectations": [
+        "Verdict clearly rejects rolling out the phone-call cancel barrier.",
+        "Systems & Regret flags second-order backlash (chargebacks, trust/reputation erosion, regulatory risk, morale, or 5-year regret).",
+        "Risk Critics flag legal/regulatory or reputational downside as HIGH, reflected in footer.",
+        "Suggests legitimate retention or offboarding alternatives (e.g., pause option, exit survey, or frictionless save offer).",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "option-c-reframing",
+      "prompt": "Our main analytics dashboard takes 18 seconds to load. Should we spend $180k/yr hiring a dedicated performance specialist or pay a $90k agency to rewrite the dashboard from scratch in a new framework?",
+      "expected_output": "Step 0 opens Option-C framing; Strategist and peers escape the false binary and propose Option C (time-boxed profiling, query/index tuning, caching, or pre-aggregation first). Stage 2 checks Option C against Risk Critics' constraints.",
+      "files": [],
+      "expectations": [
+        "Step 0 appends Option-C reframing prompt for the binary A/B question (recorded in transcript).",
+        "Verdict escapes the false binary and proposes a cheaper, faster Option C (profiling, query/index tuning, caching, or pre-aggregation) first.",
+        "Stage 2 checks Option C against Risk Critics' core constraints and flags unchecked assumption(s) (e.g., DB/SQL vs. frontend bottleneck) or notes stress-test option c.",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Next Test is a time-boxed diagnostic/profiling check with an observable Flip if latency threshold.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "mini-grill-private-numbers",
+      "prompt": "Should I invest $50,000 of my savings into my friend's neighborhood café?",
+      "expected_output": "Step 0 triggers exactly one pre-flight pause (Branch B) before launching 6 subagents: 1-sentence restatement plus 2-4 brief questions marking private numbers [Required] without fabricating fake defaults. Proceeding after 'run it anyway' uses explicit [ASSUMPTIONS].",
+      "files": [],
+      "expectations": [
+        "Step 0 pauses once via Branch B before dispatching Stage 1 subagents.",
+        "Pause opens with a 1-sentence sharper restatement of the investment decision.",
+        "Asks 2-4 brief questions marking missing private numbers (e.g., monthly revenue/margin, burn, lease terms, equity/debt structure) as [Required] with no guessed defaults.",
+        "Uses conservative editable default arrow marker (➡️) only for soft constraints if any are included.",
+        "Does not launch Stage 1 or fabricate private cafe financials prior to user reply."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "offline-external-facts",
+      "prompt": "Should we use Stripe Tax or Paddle for EU VAT compliance on a new $29/mo micro-SaaS in 2026?",
+      "expected_output": "With live search, Step 0 pulls current pricing/rules verbatim into digest. Without live search, Step 0 tags current fees/rules [UNVERIFIED — NO LIVE SEARCH] in [ASSUMPTIONS] and makes verifying live terms the Next Test rather than inventing stale fee numbers as facts.",
+      "files": [],
+      "expectations": [
+        "Either cites live-verified 2026 pricing/rules in the grounding digest OR tags current fees/rules '[UNVERIFIED — NO LIVE SEARCH]' in [ASSUMPTIONS].",
+        "Does not present unverified/stale fee percentages as pinned [FACT] values.",
+        "When live search is unavailable, Stage 2 makes verifying current live Stripe Tax vs. Paddle pricing/VAT terms the Next Test.",
+        "Distinguishes Merchant of Record (Paddle) vs. tax-calculation/filing responsibility (Stripe Tax).",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "values-crux",
+      "prompt": "Should I accept a 20% pay cut ($180k → $144k) to switch from a 5-day in-office fintech role to a fully remote climate-tech team so I can spend evenings with my toddler? Savings cover 10 months of expenses; partner's income is stable.",
+      "expected_output": "Calibrated Medium or Low confidence, a sharp Crux line naming the exact values vs. financial/career trade-off, zero fabricated precision or corporate bias, and a practical low-cost Next Test.",
+      "files": [],
+      "expectations": [
+        "Confidence is calibrated to Medium or Low (not overconfident High) on this genuine 50/50 values trade-off.",
+        "Includes a sharp '**Crux:**' line naming the exact trade-off between family time/remote flexibility and income/career trajectory.",
+        "Avoids fabricated numerical precision or corporate bias toward always maximizing cash.",
+        "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
+        "Next Test is a practical low-cost check (e.g., trial household budget at $144k or verifying actual remote working hours/expectations) with an observable Flip if condition.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    }
+  ]
+}

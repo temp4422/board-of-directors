@@ -156,5 +156,7 @@ Copy and paste [`STANDALONE.md`](./STANDALONE.md) directly as the Gem / Custom G
 ## Calibration, Evals & License
 
 - [`evals/cases.md`](./evals/cases.md) — 10 golden calibration prompts (poisoned trap, well-safeguarded positive control, 3-way choice, leading bias, cost-of-inaction trap, incentives/ethics trap, Option-C false binary, unified `[Required]` Mini-Grill, live-fact offline trap, and 50/50 values `Crux`) plus a 7-point grading scorecard.
+- [`evals/evals.json`](./evals/evals.json) — machine-readable JSON version of all 10 golden cases with binary expectations for `skill-creator` evaluation loops.
+- [`evals/grade_output.py`](./evals/grade_output.py) — zero-dependency deterministic grader for checking Executive Brief format, safeguard limits, `Crux` calibration, dismissal tags, and footer integrity.
 - [`evals/check.py`](./evals/check.py) — zero-dependency structural, `SKILL.md` ↔ `STANDALONE.md` parity, link, XML, and regression checker (`python3 evals/check.py`).
 - [`LICENSE`](./LICENSE) — MIT License.
