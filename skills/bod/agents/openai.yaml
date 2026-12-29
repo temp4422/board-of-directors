@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cognitive Board of Directors"
+  short_description: "Convene a 6-director Board with parallel risk-ledger review and an accountable Executive Brief."
+
+policy:
+  allow_implicit_invocation: false
