@@ -68,8 +68,9 @@ See [harness-routing.md](./skills/board-of-directors/references/harness-routing.
 
 ## Installation & Discovery
 
-### 1. Workspace Discovery (Already Configured)
-[.agents/skills.json](./.agents/skills.json) registers `skills/` automatically whenever an Antigravity session opens inside `/Users/user/dev/board-of-directors`.
+### 1. Workspace Discovery & Mandatory Project Rule (Already Configured)
+- [.agents/skills.json](./.agents/skills.json) registers `skills/` automatically whenever an Antigravity session opens inside `/Users/user/dev/board-of-directors`.
+- [AGENTS.md](./AGENTS.md) (imported by [CLAUDE.md](./CLAUDE.md) for Claude Code) enforces that **every question or information request in this project must go through the full 3-stage `board-of-directors` pipeline**, while exempting dispatched Board subagents to prevent recursion.
 
 ### 2. Global Installation (All Projects)
 Symlink the three skills into `~/.agents/skills/` (shared by Antigravity via `~/.gemini/config/skills`, Codex, and OpenCode):
