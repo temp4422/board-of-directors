@@ -21,8 +21,8 @@ REQUIRED_ROLES = [
 FOOTER_RE = re.compile(
     r'^BOD \| confidence: (High|Medium|Low) \| high-risks: '
     r'(none|\d+ addressed|\d+ addressed, \d+ dismissed|\d+ dismissed) '
-    r'\| Reply "minutes" for full briefs'
-    r'( \| \[DEGRADED: [^\]]+\])?$'
+    r'\| (?:Reply "minutes" for full briefs(?: \| \[DEGRADED: [^\]]+\])?'
+    r'|Reply "deep-dive" for full breakdown \| \[SINGLE-CONTEXT\])$'
 )
 
 MODEL_LEAK_RE = re.compile(
@@ -319,7 +319,7 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Deterministic grader for /bod Executive Briefs")
     parser.add_argument("brief_path", type=Path, help="Path to Executive Brief markdown file")
-    parser.add_argument("--case-id", type=int, default=None, help="Optional eval case ID (1-10)")
+    parser.add_argument("--case-id", type=int, default=None, help="Optional eval case ID (1-12)")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
 

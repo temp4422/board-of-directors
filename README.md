@@ -12,7 +12,7 @@ A domain-agnostic, harness-agnostic Agent Skill that runs a **2-stage parallel C
 
 ```mermaid
 flowchart LR
-    In["/bod <prompt>"] --> S0["Step 0: Guard, Mini-Grill & Neutralize"]
+    In["/bod [prompt]"] --> S0["Step 0: Guard, Mini-Grill & Neutralize"]
     S0 --> S1
     subgraph S1["Stage 1: 6 Isolated Parallel Seats"]
         Strat["Strategist"]
@@ -129,8 +129,10 @@ mkdir -p ~/.agents/skills && ln -sfn "$PWD/skills/bod" ~/.agents/skills/bod
 mkdir -p ~/.claude/skills && ln -sfn "$PWD/skills/bod" ~/.claude/skills/bod
 ```
 
+*(The `ln -sfn` commands above are for macOS/Linux; on Windows, use `npx skills`, WSL, or PowerShell symlinks.)*
+
 Explicit-only invocation across harnesses:
-- **Antigravity / Claude Code:** enforced by `disable-model-invocation: true` in [`skills/bod/SKILL.md`](./skills/bod/SKILL.md).
+- **Antigravity / Claude Code:** enforced by `disable-model-invocation: true` in [`skills/bod/SKILL.md`](./skills/bod/SKILL.md) *(a Claude Code / Antigravity frontmatter extension outside strict base Agent Skills validators)*.
 - **Codex:** enforced by [`skills/bod/agents/openai.yaml`](./skills/bod/agents/openai.yaml) (`policy.allow_implicit_invocation: false`).
 - **OpenCode:** use `"ask"` (never `"deny"`, which hides and blocks `/bod` completely) in `opencode.json`:
 
@@ -147,12 +149,19 @@ Explicit-only invocation across harnesses:
 ```
 
 ### 3. Optional Personal Context
-To avoid repeating your role, weekly bandwidth, or risk tolerance in every Mini-Grill, create an optional read-only profile at `~/.bod/profile.md`. `/bod` never creates or modifies it automatically.
+To avoid repeating your role, weekly bandwidth, or risk tolerance in every Mini-Grill, create an optional read-only profile at `~/.bod/profile.md`. `/bod` never creates or modifies it automatically. Do **not** store secrets, credentials, or NDA-restricted data here—relevant excerpts are sent to all dispatched board models/providers (and `"save to <path>"` omits `[PROFILE]` by default).
 
 ### 4. Single-Context Chat Apps (Gemini Gems, ChatGPT Custom GPTs, Claude Projects)
 Copy and paste [`STANDALONE.md`](./STANDALONE.md) directly as the Gem / Custom GPT / Project system prompt. It has zero `/bod`-only refusal gate, uses explicit counter-case steelmanning instead of fake subagent shuffling, and replaces `"minutes"` with honest on-demand `"deep-dive"` expansion.
 
 ---
+
+## Privacy, Cost & Safety
+
+- **Call volume & cost:** Each run makes **7 strong-model calls** (6 Stage 1 seats + 1 Stage 2 synthesizer, plus optional retries). Ask for *"fast/cheap mode"* to allow lighter tiers.
+- **Cross-provider data flow:** Cross-family routing sends your prompt, grounding digest, and relevant `[PROFILE]` excerpts to every configured model provider involved in the run.
+- **Prompt-injection boundary:** Prompt-level advisory rules are not a hard tool sandbox on harnesses that grant subagents write/shell tools; avoid running `/bod` in auto-approve write/exec mode on untrusted external docs or webpages.
+- **Decision support only:** Outputs are AI decision support—not legal, tax, financial, or medical advice. Independently verify `[ESTIMATE]` and `[UNVERIFIED — NO LIVE SEARCH]` claims before committing.
 
 ## Calibration, Evals & License
 

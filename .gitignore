@@ -1,3 +1,11 @@
 evals/workspace/
 **/__pycache__/
+*.py[cod]
 .DS_Store
+.env
+.env.*
+.bod/
+.venv/
+.vscode/
+.idea/
+*.swp

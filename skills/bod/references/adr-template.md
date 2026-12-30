@@ -9,7 +9,6 @@
 
 **Decision:** <Neutralized decision statement>
 
-- **[PROFILE]** <Standing constraints from ~/.bod/profile.md, if present — separate from `[FACTS]`>
 - **[FACTS]** <Key pinned facts for this decision>
 - **[ASSUMPTIONS]** <Unverified or inferred assumptions, including any `[UNVERIFIED — NO LIVE SEARCH]` items>
 

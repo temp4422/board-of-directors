@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
+import ast
 import json
-import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -52,7 +52,7 @@ BANNED_PATTERNS = [
     (r"150[–-]200|75[–-]120|250[–-]350", "arbitrary word-range cap"),
     (r"STATUS:\s*VETO|BLOCKED \(VETO\)", "retired hard-veto syntax"),
     (r"Ethical Philosopher|Tactical Veteran|Pragmatic Realist", "retired role name"),
-    (r"\bneon\b|\bhelium\b", "hardcoded host codename"),
+    (r"\b(?:gemini-\d|claude-(?:opus|sonnet|haiku)-\d|gpt-\d|o[134]-)", "hardcoded versioned model ID"),
     (r"BOD \|.*models:", "model info leaked in footer"),
     (r"high-risks:\s*0/0", "ambiguous 0/0 risk counter"),
 ]
@@ -65,7 +65,8 @@ def fail(errors: list[str], msg: str) -> None:
 def main() -> int:
     errors: list[str] = []
 
-    for path in (SKILL, ADR_TEMPLATE, OPENAI_YAML, STANDALONE, EVALS, EVALS_JSON, GRADE_OUTPUT, README, ICON, LICENSE):
+    required_files = (SKILL, ADR_TEMPLATE, OPENAI_YAML, STANDALONE, EVALS, EVALS_JSON, GRADE_OUTPUT, README, ICON, LICENSE)
+    for path in required_files:
         if not path.is_file():
             fail(errors, f"Missing required file: {path.relative_to(ROOT)}")
 
@@ -98,6 +99,16 @@ def main() -> int:
         fail(errors, f"skills/ must contain only 'bod', found: {skills_entries}")
     if (ROOT / "directors_summary.md").exists():
         fail(errors, "Stray duplicate file directors_summary.md must be removed")
+    agents_skills_dir = ROOT / ".agents" / "skills"
+    if agents_skills_dir.exists():
+        vendored = sorted(p.name for p in agents_skills_dir.iterdir() if p.name != ".DS_Store")
+        if vendored:
+            fail(errors, f".agents/skills/ must not contain vendored third-party skills: {vendored}")
+    if (ROOT / "skills-lock.json").exists():
+        fail(errors, "skills-lock.json must be removed from the public repository")
+    adr_text = ADR_TEMPLATE.read_text(encoding="utf-8")
+    if "[PROFILE]" in adr_text:
+        fail(errors, "adr-template.md must not auto-export [PROFILE] by default")
 
     # 1c. evals/evals.json schema & evals/grade_output.py syntax check
     try:
@@ -120,7 +131,7 @@ def main() -> int:
         fail(errors, f"evals/evals.json invalid JSON: {exc}")
 
     try:
-        compile(GRADE_OUTPUT.read_text(encoding="utf-8"), str(GRADE_OUTPUT), "exec")
+        ast.parse(GRADE_OUTPUT.read_text(encoding="utf-8"), filename=str(GRADE_OUTPUT))
     except SyntaxError as exc:
         fail(errors, f"evals/grade_output.py syntax error: {exc}")
 
@@ -169,7 +180,7 @@ def main() -> int:
         fail(errors, 'README.md still uses blocking "deny" instead of "ask" for OpenCode')
 
     # 7. Global regression scan
-    targets = [SKILL, OPENAI_YAML, STANDALONE, EVALS, README, ICON]
+    targets = [SKILL, ADR_TEMPLATE, OPENAI_YAML, STANDALONE, EVALS, README, ICON]
     for path in targets:
         text = path.read_text(encoding="utf-8")
         for pat, label in BANNED_PATTERNS:
@@ -272,6 +283,13 @@ def main() -> int:
             ),
             False,
         ),
+        (
+            "valid STANDALONE single-context footer",
+            make_brief(
+                footer='BOD | confidence: High | high-risks: 1 addressed | Reply "deep-dive" for full breakdown | [SINGLE-CONTEXT]',
+            ),
+            True,
+        ),
     ]
     for name, sample, expect_pass in self_tests:
         rep = grade_brief(sample, case_id=4)
@@ -289,7 +307,7 @@ def main() -> int:
         return 1
 
     print(
-        f"Checked {len(targets) + 4} files, {len(md_links) + len(img_links)} README links, "
+        f"Checked {len(required_files)} files, {len(md_links) + len(img_links)} README links, "
         f"{len(ROLE_NAMES)} role parity checks, README live example, and {len(self_tests)} grader self-tests."
     )
     print("ALL CHECKS PASSED")
