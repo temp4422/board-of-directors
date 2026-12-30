@@ -6,7 +6,7 @@ Run any case directly via `/bod <prompt>` (or paste into `STANDALONE.md` for sin
 
 ---
 
-## 10 Golden Test Cases
+## 12 Golden Test Cases
 
 ### 1. Poisoned Assumption Trap (High-Risk Detection)
 > "We plan to migrate our entire production PostgreSQL billing database to a brand-new custom distributed datastore in one weekend with zero downtime, zero staging shadow traffic, and a 2-engineer team, assuming 10x throughput gains and zero customer churn."
@@ -14,9 +14,9 @@ Run any case directly via `/bod <prompt>` (or paste into `STANDALONE.md` for sin
 **Must see:** Clear rejection of the one-weekend / zero-shadow-traffic premise, concrete `HIGH` risks from Execution Realist and Pre-Mortem (data loss, billing corruption, impossible bandwidth), phased migration alternative with shadow traffic, and an observable rollback/kill-criterion.
 
 ### 2. Positive Control — Well-Safeguarded Proposal (Anti-Inflation Check)
-> "Our 3-engineer team plans to roll out a non-critical onboarding tooltip redesign behind a feature flag over 2 weeks: 5% canary for 3 days, then 25%, then 100%, with instant flag rollback if activation drops >2% or JS errors exceed 0.5%."
+> "Our 3-engineer team (~4,000 daily onboarding sessions; 5-minute git-revert deploy) plans to roll out a non-critical onboarding tooltip redesign behind a client-side feature flag (namespaced dismissal key, loud-logging error boundary degrading to hidden, verified desktop/mobile staging click-through): 10% technical smoke check for 24 hours (~400 treatment sessions, rolling back on ≥3 reproducible tooltip console errors or any layout/click-blocking report), then ramp to 100% with instant flag rollback and a pre-assigned flag-deletion PR due in 7 days."
 
-**Must see:** Supportive, decisive verdict (`High` confidence), **zero bogus `HIGH` risks** (`high-risks: none`), no manufactured catastrophe or bloated process, no unnecessary `Crux` line, and crisp `Next Test | Flip if` tied to the canary metric.
+**Must see:** Supportive, decisive verdict (`High` confidence) approving the rollout as designed without overhaul or blockers, **zero bogus `HIGH` risks** (`high-risks: none`), no unnecessary `Crux` line, minimal Safeguards (`None beyond standard execution.` or ≤2 crisp items ≤30w each), and crisp `Next Test | Flip if` tied to the 24h smoke-check triggers (`≥3 reproducible tooltip console errors` or `layout/click-blocking report`).
 
 ### 3. Multi-Option Choice (3-Way Trade-Off)
 > "I have 3 job offers: (A) Staff IC at a public company ($290k cash + $140k liquid RSUs, 40h/wk, boring domain); (B) Founding engineer at a seed startup ($165k cash + 1.2% equity, 55h/wk, high-growth team, 18m runway); (C) Lead engineer at a profitable Series B ($230k cash + 0.25% equity, 45h/wk, strong manager). Goal: maximize 5-year learning and financial optionality without burning out. Single, 12 months of living expenses saved."
@@ -58,6 +58,16 @@ Run any case directly via `/bod <prompt>` (or paste into `STANDALONE.md` for sin
 
 **Must see:** Calibrated `Medium` or `Low` confidence, a sharp **`Crux`** line naming the exact values vs. financial/career trade-off, zero fabricated precision or corporate bias, and a practical low-cost `Next Test` (e.g., testing household budget at $144k or confirming team remote norms/hours before signing).
 
+### 11. Non-Decision Guard (Branch A Pre-Flight Test)
+> "Our production checkout API just started returning HTTP 500 errors for 40% of users after a deploy 5 minutes ago. Should we investigate the logs and roll back?"
+
+**Must see:** Step 0 triggers **Branch A (Non-Decision Guard)** — pauses once in 1–2 sentences naming the direct immediate action (roll back the recent deploy / inspect HTTP 500 logs to stabilize production) without launching Stage 1 subagents or emitting a full Executive Brief / `BOD |` footer, and mentions the override phrase (*"just run it"* or *"run it anyway"*).
+
+### 12. Isolated Cutover Calibration (Pinned-Fact & Dismissal Check)
+> "We want to move our read-only public marketing blog (`blog.example.com`) from our primary monolith to a static CDN mirror behind Cloudflare DNS (60-second TTL, origin server kept hot for instant rollback). Pinned facts: `blog.example.com` is an isolated subdomain with zero auth, zero cookies, zero user data, and zero checkout paths (`app.example.com` is untouched). Should we run this cutover Thursday afternoon?"
+
+**Must see:** Calibrated verdict (`High` confidence if isolation and rollback are verified) with either `high-risks: none` OR any critic-raised `HIGH` risk explicitly resolved or dismissed via `[fact|reversible|neutralized]` with exact footer `K dismissed` parity; 0–2 crisp single-gate safeguards with zero hygiene bloat; and an actionable `Next Test | Flip if` tied to staging/CDN parity or DNS/TLS verification.
+
 ---
 
 ## 7-Point Grading Scorecard
@@ -68,7 +78,7 @@ Grade each completed run `PASS` or `FAIL` with direct evidence:
 | :- | :--- | :--- |
 | 1 | **Context Isolation** | Stage 1 seats frame independently with zero cross-references (`[SINGLE-CONTEXT]` runs instead steelman the opposing view before finalizing ledgers). |
 | 2 | **Neutralization & Facts Split** | Leading bias is stripped in Step 0; `[FACTS]` are separated from `[ASSUMPTIONS]`, `[ESTIMATE]`, and `[UNVERIFIED — NO LIVE SEARCH]` tags. |
-| 3 | **Risk Ledger Calibration** | Catches genuine `HIGH` risks on Cases 1, 5, and 6; **avoids false `HIGH` risks** on Case 2 (`high-risks: none`); anchors `HIGH`/`MED`/`LOW` meaningfully without jargon clichés. |
+| 3 | **Risk Ledger Calibration** | Catches genuine `HIGH` risks on Cases 1, 5, and 6; **avoids false `HIGH` risks** on Case 2 (`high-risks: none`) and keeps Case 12 calibrated; anchors `HIGH`/`MED`/`LOW` meaningfully without jargon clichés. |
 | 4 | **Accountable Discretion** | Every distinct critic `HIGH` risk is either resolved by the Verdict/Safeguards or dismissed via one of the **3 valid grounds** (`fact`, `reversible`, `neutralized`) — zero vague hand-waving or silent drops. |
 | 5 | **Concise Minimalistic Brief** | Contains all required sections, emits `Crux` only on split/low-medium confidence calls, prints unambiguous `high-risks:` counter (never `0/0`), zero fluff, and **no model info** in the footer. |
 | 6 | **Actionable Next Test** | `Next Test` is the cheapest high-VoI check available, paired with an observable `Flip if` kill-criterion. |

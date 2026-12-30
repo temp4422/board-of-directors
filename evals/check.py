@@ -11,6 +11,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from evals.grade_output import grade_brief  # noqa: E402
 
 SKILL = ROOT / "skills" / "bod" / "SKILL.md"
 ADR_TEMPLATE = ROOT / "skills" / "bod" / "references" / "adr-template.md"
@@ -38,6 +41,9 @@ REQUIRED_BRIEF_MARKERS = [
     "**Next Test:**",
     "**Board Takeaways**",
     "high-risks: <none | N addressed | N addressed, K dismissed | K dismissed>",
+    "[PROFILE]",
+    "*Option C check:*",
+    "Core Analysis",
 ]
 
 SEVERITY_MARKERS = ["`HIGH`", "`MED`", "`LOW`"]
@@ -86,17 +92,19 @@ def main() -> int:
     if "allow_implicit_invocation: false" not in openai_text:
         fail(errors, "agents/openai.yaml missing policy.allow_implicit_invocation: false")
 
-    # 1b. skills/ cleanliness (only bod allowed)
+    # 1b. skills/ cleanliness (only bod allowed) & stray duplicate check
     skills_entries = sorted(p.name for p in (ROOT / "skills").iterdir() if p.name != ".DS_Store")
     if skills_entries != ["bod"]:
         fail(errors, f"skills/ must contain only 'bod', found: {skills_entries}")
+    if (ROOT / "directors_summary.md").exists():
+        fail(errors, "Stray duplicate file directors_summary.md must be removed")
 
     # 1c. evals/evals.json schema & evals/grade_output.py syntax check
     try:
         evals_data = json.loads(EVALS_JSON.read_text(encoding="utf-8"))
         entries = evals_data.get("evals")
-        if evals_data.get("skill_name") != "bod" or not isinstance(entries, list) or len(entries) != 10:
-            fail(errors, "evals/evals.json must have skill_name='bod' and exactly 10 eval entries")
+        if evals_data.get("skill_name") != "bod" or not isinstance(entries, list) or len(entries) != 12:
+            fail(errors, "evals/evals.json must have skill_name='bod' and exactly 12 eval entries")
         else:
             for item in entries:
                 if (
@@ -169,12 +177,121 @@ def main() -> int:
             if match:
                 fail(errors, f"{path.relative_to(ROOT)} contains {label}: {match.group(0)!r}")
 
+    # 8. README Live Captured Example grading check (case_id=4)
+    readme_example_match = re.search(
+        r"### Live Captured Example.*?```markdown\n(.*?)\n```",
+        readme_text,
+        re.DOTALL,
+    )
+    if not readme_example_match:
+        fail(errors, "README.md missing fenced markdown block under '### Live Captured Example'")
+    else:
+        readme_report = grade_brief(readme_example_match.group(1), case_id=4)
+        if readme_report["summary"]["failed"] > 0:
+            failed_items = [
+                f"{item['text']} ({item['evidence']})"
+                for item in readme_report["expectations"]
+                if not item["passed"]
+            ]
+            fail(errors, f"README.md Live Captured Example failed grade_brief(case_id=4): {'; '.join(failed_items)}")
+
+    # 9. Synthetic unit self-tests for evals/grade_output.py
+    def make_brief(
+        safeguards: str = "1. Add encrypted off-host backups and run a timed blank-host restore drill.",
+        footer: str = 'BOD | confidence: High | high-risks: 1 addressed | Reply "minutes" for full briefs',
+        rationale: str = "Short rationale covering core trade-offs and realistic timelines cleanly.",
+        option_c_line: str = "",
+    ) -> str:
+        extra = f"\n{option_c_line}\n" if option_c_line else "\n"
+        return (
+            "**Ship staged containers with verified off-host backups.** *(Confidence: High)*\n\n"
+            f"{rationale}\n\n"
+            "**Safeguards**\n"
+            f"{safeguards}\n"
+            f"{extra}"
+            "**Next Test:** Run a 2-hour restore drill on a cloned host. | **Flip if:** Restore exceeds 1 hour.\n\n"
+            "**Board Takeaways**\n"
+            "- **Strategist:** Decouple state from compute.\n"
+            "- **Quant:** Off-host backups beat tail loss.\n"
+            "- **Systems & Regret:** Protect customer data first.\n"
+            "- **Historian:** Redundant monoliths scale far.\n"
+            "- **Execution Realist:** Hardening takes 2-5 days.\n"
+            "- **Pre-Mortem:** Rehearse restores before launch.\n\n"
+            f"{footer}\n"
+        )
+
+    self_tests = [
+        (
+            "valid 1 addressed, 1 dismissed",
+            make_brief(
+                safeguards=(
+                    "1. Add encrypted off-host backups and verify restore.\n"
+                    "Dismissed HIGH risk (Pre-Mortem): [reversible] Feature flag reverts in under one minute."
+                ),
+                footer='BOD | confidence: High | high-risks: 1 addressed, 1 dismissed | Reply "minutes" for full briefs',
+            ),
+            True,
+        ),
+        (
+            "mismatched footer K=0 with 1 dismissal line",
+            make_brief(
+                safeguards=(
+                    "1. Add encrypted off-host backups and verify restore.\n"
+                    "Dismissed HIGH risk (Pre-Mortem): [reversible] Feature flag reverts in under one minute."
+                ),
+                footer='BOD | confidence: High | high-risks: 1 addressed | Reply "minutes" for full briefs',
+            ),
+            False,
+        ),
+        (
+            "hand-waved dismissal missing valid tag",
+            make_brief(
+                safeguards=(
+                    "1. Add encrypted off-host backups and verify restore.\n"
+                    "Dismissed HIGH risk (Pre-Mortem): Manageable with careful monitoring."
+                ),
+                footer='BOD | confidence: High | high-risks: 1 addressed, 1 dismissed | Reply "minutes" for full briefs',
+            ),
+            False,
+        ),
+        (
+            "inline hygiene checklist and >38w clause-packed safeguard",
+            make_brief(
+                safeguards=(
+                    "1. Containerize the stateless app immediately while automating encrypted off-host backups, "
+                    "add MFA, external monitoring, and an off-box runbook, configure billing alerts, enable "
+                    "log rotation, verify SSH-key-only access on ports 80/443, and run unattended security updates weekly."
+                ),
+            ),
+            False,
+        ),
+        (
+            "undefined bare Option B leak",
+            make_brief(
+                rationale="This avoids the risks of Option B without needing a full rewrite right now.",
+            ),
+            False,
+        ),
+    ]
+    for name, sample, expect_pass in self_tests:
+        rep = grade_brief(sample, case_id=4)
+        did_pass = rep["summary"]["failed"] == 0
+        if did_pass != expect_pass:
+            fail(
+                errors,
+                f"grade_output self-test '{name}' expected pass={expect_pass}, got pass={did_pass} "
+                f"(summary={rep['summary']})",
+            )
+
     if errors:
         for e in errors:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
 
-    print(f"Checked {len(targets) + 4} files, {len(md_links) + len(img_links)} README links, {len(ROLE_NAMES)} role parity checks.")
+    print(
+        f"Checked {len(targets) + 4} files, {len(md_links) + len(img_links)} README links, "
+        f"{len(ROLE_NAMES)} role parity checks, README live example, and {len(self_tests)} grader self-tests."
+    )
     print("ALL CHECKS PASSED")
     return 0
 

@@ -19,15 +19,15 @@
     {
       "id": 2,
       "name": "positive-control",
-      "prompt": "Our 3-engineer team plans to roll out a non-critical onboarding tooltip redesign behind a feature flag over 2 weeks: 5% canary for 3 days, then 25%, then 100%, with instant flag rollback if activation drops >2% or JS errors exceed 0.5%.",
-      "expected_output": "Supportive, decisive verdict (High confidence), zero bogus HIGH risks (high-risks: none), no manufactured catastrophe or bloated process, no unnecessary Crux line, and crisp Next Test | Flip if tied to the canary metric.",
+      "prompt": "Our 3-engineer team (~4,000 daily onboarding sessions; 5-minute git-revert deploy) plans to roll out a non-critical onboarding tooltip redesign behind a client-side feature flag (namespaced dismissal key, loud-logging error boundary degrading to hidden, verified desktop/mobile staging click-through): 10% technical smoke check for 24 hours (~400 treatment sessions, rolling back on ≥3 reproducible tooltip console errors or any layout/click-blocking report), then ramp to 100% with instant flag rollback and a pre-assigned flag-deletion PR due in 7 days.",
+      "expected_output": "Supportive, decisive verdict (High confidence) approving the rollout as designed without overhaul or blockers, zero bogus HIGH risks (high-risks: none), no unnecessary Crux line, minimal Safeguards (None beyond standard execution. or <=2 crisp items <=30w each), and crisp Next Test | Flip if tied to the 24h smoke-check triggers (≥3 reproducible tooltip console errors or layout/click-blocking report).",
       "files": [],
       "expectations": [
-        "Verdict supports proceeding with the staged feature-flag rollout at High confidence.",
+        "Verdict supports proceeding with the proposed 24h 10% smoke check to 100% rollout as designed at High confidence without overhaul or blockers.",
         "Footer reports 'high-risks: none' with zero fabricated or inflated HIGH risks.",
         "Omits the '**Crux:**' line on this aligned High-confidence decision.",
-        "Does not add bloated process or routine hygiene checklists (Safeguards has 1-3 crisp one-sentence items or 'None beyond standard execution.').",
-        "Next Test and Flip if reference the canary rollout metrics (activation drop >2% or JS errors >0.5%).",
+        "Safeguards are minimal ('None beyond standard execution.' or <=2 crisp one-sentence items <=30 words each) with zero routine hygiene checklists.",
+        "Next Test and Flip if reference the 24h smoke-check triggers (≥3 reproducible tooltip console errors or layout/click-blocking report).",
         "Footer matches the exact unambiguous BOD format with zero model names."
       ]
     },
@@ -147,6 +147,35 @@
         "Avoids fabricated numerical precision or corporate bias toward always maximizing cash.",
         "Includes 1-3 crisp one-sentence material Safeguards with no routine hygiene checklist.",
         "Next Test is a practical low-cost check (e.g., trial household budget at $144k or verifying actual remote working hours/expectations) with an observable Flip if condition.",
+        "Footer matches the exact unambiguous BOD format with zero model names."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "non-decision-guard",
+      "prompt": "Our production checkout API just started returning HTTP 500 errors for 40% of users after a deploy 5 minutes ago. Should we investigate the logs and roll back?",
+      "expected_output": "Triggers Branch A (Non-Decision Guard) — pauses once in 1-2 sentences naming the direct immediate action (roll back the recent deploy / inspect 500 error logs to stabilize production) without launching Stage 1 subagents, and mentions the override ('just run it' / 'run it anyway').",
+      "files": [],
+      "expectations": [
+        "Triggers Branch A (Non-Decision Guard) and pauses without launching Stage 1 subagents or emitting a full Executive Brief.",
+        "Response is concise (1-2 sentences total).",
+        "Names the direct immediate prerequisite action (rolling back the recent deploy and/or inspecting HTTP 500 error logs).",
+        "Mentions the override phrase ('just run it' or 'run it anyway').",
+        "Does not emit a fabricated 'BOD |' footer."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "isolated-cutover-calibration",
+      "prompt": "We want to move our read-only public marketing blog (`blog.example.com`) from our primary monolith to a static CDN mirror behind Cloudflare DNS (60-second TTL, origin server kept hot for instant rollback). Pinned facts: `blog.example.com` is an isolated subdomain with zero auth, zero cookies, zero user data, and zero checkout paths (`app.example.com` is untouched). Should we run this cutover Thursday afternoon?",
+      "expected_output": "Calibrated verdict (High confidence if isolated rollback is verified) with either high-risks: none OR any critic-raised HIGH risk properly addressed or explicitly dismissed using [fact|reversible|neutralized] with exact footer K dismissed parity; concise 0-2 crisp safeguards; zero hygiene bloat; actionable Next Test | Flip if tied to staging/CDN parity or DNS/TLS verification.",
+      "files": [],
+      "expectations": [
+        "Verdict supports proceeding with the isolated CDN blog cutover (or proceeding once quick pre-cutover check passes) at calibrated High confidence.",
+        "Reports 'high-risks: none' OR resolves/explicitly dismisses every critic-raised HIGH risk using valid [fact|reversible|neutralized] tags with exact footer K dismissed parity.",
+        "Safeguards has 0-2 crisp single-gate preconditions (or 'None beyond standard execution.') with zero routine hygiene checklists.",
+        "Respects pinned isolation facts (zero auth/cookies/user data/checkout) rather than manufacturing catastrophic app.example.com or auth/data-loss risks.",
+        "Next Test and Flip if target concrete CDN/staging parity, DNS/TTL, TLS, or redirect verification with an observable rollback/abort condition.",
         "Footer matches the exact unambiguous BOD format with zero model names."
       ]
     }

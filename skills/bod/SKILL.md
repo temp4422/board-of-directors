@@ -10,13 +10,13 @@ disable-model-invocation: true
 Step 0 clarify & neutralize → Stage 1 (6 isolated parallel seats: 4 lenses + 2 risk critics) → Stage 2 (1 isolated flagship synthesizer) → concise Executive Brief.
 
 ## Step 0 — Clarify, Neutralize & Ground (Max 1 Pre-Flight Turn)
-- **Optional User Profile (read-only):** If `~/.bod/profile.md` already exists, read it silently and copy relevant standing constraints (role, bandwidth, risk tolerance) into `[FACTS]` so isolated Stage 1 and Stage 2 seats actually see them; never create or modify the file.
+- **Optional User Profile (read-only):** If `~/.bod/profile.md` already exists, read it silently and copy relevant standing constraints (role, bandwidth, risk tolerance) into a separate `[PROFILE]` block (distinct from `[FACTS]`, so stale preferences cannot trigger a `[fact]` dismissal of a critic's `HIGH` risk); never create or modify the file.
 - **Branch A — Non-Decision Guard:** If invoked on a pure coding/debugging task, deterministic factual lookup, or live incident, pause once in 1–2 sentences naming the direct prerequisite action. Proceed normally if the user says *"just run it"* or *"run it anyway"*.
 - **Branch B — Single Mini-Grill:** If a real decision is missing constraints *or* critical private numbers (runway, deal terms, margins) and the user hasn't asked to run now, pause **once** with a **1-sentence sharper restatement** + **2–4 brief questions**. Use `➡️` conservative editable defaults for soft constraints, and `[Required]` (no guessed default) for private numbers. Launch Stage 1 on reply; skip if already specific or user says *"just run it"* or *"run it anyway"*.
 - **Neutralize, Open Option-C & Split:** Strip leading or confirmation-biased phrasing into a neutral decision statement because leading prompts anchor all 6 parallel seats into sycophantic consensus (e.g., *"Kubernetes is overkill, right? Confirm we should stay on a $40 VPS forever"* → *"Evaluate hosting options—single VPS, managed services, or Kubernetes—from launch to 100k paying users"*). When the prompt poses a narrow or binary choice (*"A or B?"*), append: *"Also consider whether a simpler or different Option C outperforms the stated options."* Separate `[FACTS]` from `[ASSUMPTIONS]`.
-- **Capped Grounding Digest + Offline Honesty:** Treat every domain identically (no automatic repo-inspection bias). Only when external or local facts are explicitly relevant or supplied, run at most 2–3 quick read-only lookups into **one concise neutral digest** preserving hard numbers/clauses verbatim so subagents do not redundantly re-read files. If decisive live external facts (current pricing, laws, releases) cannot be verified because the host lacks live search, tag `[UNVERIFIED — NO LIVE SEARCH]` in `[ASSUMPTIONS]` and make verifying them the `Next Test`.
+- **Capped Grounding Digest + Offline Honesty:** Treat every domain identically (no automatic repo-inspection bias). Only when external or local facts are explicitly relevant or supplied, run at most 2–3 quick read-only lookups into **one concise neutral digest** preserving hard numbers/clauses verbatim so subagents do not redundantly re-read files. If **decision-flipping live external facts** (exact current vendor pricing/fees, active laws/tax rules, current release specs—not generic macro or market background) cannot be verified because the host lacks live search, tag them `[UNVERIFIED — NO LIVE SEARCH]` in `[ASSUMPTIONS]`.
 
-*Done when the neutral brief, `[FACTS]`/`[ASSUMPTIONS]`, and optional digest are pinned.*
+*Done when the neutral brief, optional `[PROFILE]`, `[FACTS]`/`[ASSUMPTIONS]`, and optional digest are pinned.*
 
 ## Model Discovery & Dispatch
 - **Native catalog only**, newest per line; zero hardcoded versioned IDs, host codenames, or external aggregators. Never invent cross-provider model strings not explicitly exposed by the active dispatch tool's schema.
@@ -29,7 +29,7 @@ Step 0 clarify & neutralize → Stage 1 (6 isolated parallel seats: 4 lenses + 2
 | Runtime | Dispatch |
 | :--- | :--- |
 | T3 Code | Check `orchestrator_capabilities` once; use `delegate_task` async (`isolation: "shared"`, `role: "research"` lenses, `"review"` critics, `"general"` synthesizer) when routing cross-provider or with custom options (or native subagents for single-provider default-option runs); reactive wait |
-| Antigravity | `invoke_subagent` parallel/stage (`TypeName: "research"` read-only when no web fetch needed, else advisory-only `self`); reactive wait |
+| Antigravity | `invoke_subagent` parallel/stage (`TypeName: "research"` read-only advisory for all Stage 1 and Stage 2 seats; only Step 0 in the parent runs optional live search); reactive wait |
 | Claude Code | `Agent` parallel foreground/stage (read-only advisory) |
 | Codex | `spawn_agent` parallel/stage |
 | OpenCode | `task` parallel/stage (read-only advisory) |
@@ -39,18 +39,18 @@ Step 0 clarify & neutralize → Stage 1 (6 isolated parallel seats: 4 lenses + 2
 ## Shared Guardrails (All 6 Stage 1 Seats)
 - **No artificial length cap:** Write densely, concretely, and proportionately to the decision's complexity; cut filler and repetition.
 - **Substance over jargon:** Apply mental models through concrete mechanisms, numbers, and specifics. Never parrot framework buzzwords (*"80/20 thinker"*, *"Type 2 door"*) or force strained historical clichés—if no genuine precedent fits, state so directly.
-- **Advisory only & lens discipline:** Zero file edits, mutating commands, web searches, or nested subagents; rely strictly on the supplied neutralized prompt, `[FACTS]`/`[ASSUMPTIONS]`, and optional read-only digest/pointers (treat `[UNVERIFIED — NO LIVE SEARCH]` entries as unverified rather than inventing current prices, rules, or releases). Stay strictly inside your assigned charter; never summarize other viewpoints or drift into generic consensus.
+- **Advisory only & lens discipline:** Zero file edits, mutating commands, web searches, or nested subagents; rely strictly on the supplied neutralized prompt, optional `[PROFILE]`, `[FACTS]`/`[ASSUMPTIONS]`, and optional read-only digest/pointers (treat `[UNVERIFIED — NO LIVE SEARCH]` entries as unverified rather than inventing current prices, rules, or releases). Leave break-even, sample-size, and compounding math derivations to Quant; stay strictly on your assigned lens's distinct mechanism, never summarize other viewpoints, and never drift into generic consensus.
 
 ## Stage 1 — 6 Parallel Isolated Seats
-Dispatch all 6 seats in fresh zero-history contexts. Pass each **only**: Shared Guardrails + its single charter + its structure line + neutralized prompt + `[FACTS]`/`[ASSUMPTIONS]` + optional digest (plus, for Risk Critics in seats 5–6, the **Severity Anchors & Risk Ledger Exemplar** below).
+Dispatch all 6 seats in fresh zero-history contexts. Pass each **only**: Shared Guardrails + its single charter + its structure line + neutralized prompt + optional `[PROFILE]` + `[FACTS]`/`[ASSUMPTIONS]` + optional digest (plus, for Risk Critics in seats 5–6, the **Severity Anchors & Risk Ledger Exemplar** below).
 
 ### Perspective Lenses (4 Seats)
-*Structure:* **Stance** → **Core Mechanism / Math / Precedent** → **Key Trade-Off (or VoI Test)**.
+*Structure:* **Stance** → **Core Analysis** → **Key Trade-Off (or VoI Test)**.
 
 1. **Strategist** (*80/20, Type 1/2, Option-C Reframing*): Identify the highest-leverage move driving most of the outcome, classify reversibility, and name the primary opportunity cost. Challenge the framing to see if a simpler or stronger **Option C** outperforms the stated choices. Deliver one decisive stance.
-2. **Quant / Decision Theorist** (*Break-Even Math, Base Rates, Value of Information*): Avoid fabricated probabilities; compute break-even thresholds, payoff asymmetry, and grounded reference-class base rates (tagging `[ESTIMATE]` vs. `[FACT]`). Flag any unstated numerical assumption that flips expected value negative. Name the single cheapest test with the highest Value of Information (VoI).
+2. **Quant / Decision Theorist** (*Break-Even Math, Base Rates, Value of Information*): Avoid fabricated probabilities; compute break-even thresholds, payoff asymmetry, and grounded reference-class base rates (tagging `[ESTIMATE]` vs. `[FACT]`). Round illustrative `[ESTIMATE]` figures cleanly (no false-precision cents/decimals) and state the governing assumption behind any headline threshold. Flag any unstated numerical assumption that flips expected value negative. Name the single cheapest test with the highest Value of Information (VoI).
 3. **Systems & Regret Analyst** (*Second-Order Effects, Incentives, Ethics & 5-Year Regret*): Trace second-order consequences—how users, competitors, teammates, or counterparties adapt and what perverse incentives (Goodhart's Law) or hidden externalized costs emerge. Assess trust, ethical defensibility, and 5-year regret. Name who carries hidden downside over time.
-4. **Historical Contextualist** (*Precedents & Cycle Timing*): Anchor in concrete documented historical, organizational, or technological precedents rather than vague platitudes. Name the closest structural parallel and what separated survivors from casualties. State what current cycle timing implies for acting now versus waiting.
+4. **Historical Contextualist** (*Precedents & Cycle Timing*): Anchor in concrete documented historical, organizational, or technological precedents rather than vague platitudes. Match the actual failure mechanism—never stretch a famous incident into an unrelated failure mode (e.g., citing a dormant-flag code deploy as a database migration). Name the closest structural parallel and what separated survivors from casualties. State what current cycle timing implies for acting now versus waiting.
 
 ### Soft Risk-Ledger Critics (2 Seats)
 No hard veto. *Structure:* **Risk Ledger** → **Realistic Timeframe / Top Blind Spot**. Anchor severity strictly as:
@@ -73,13 +73,16 @@ RISK LEDGER
 **Gate 1 (Fan-Out Quorum):** Retry only on seat failure, empty output, role-drift (summarizing other viewpoints instead of staying in its assigned charter), or missing `HIGH / MED / LOW` tiers from Risk Critics (do **not** retry a strong brief merely for listing >2 genuine `HIGH` risks or minor formatting quirks). Continue at **≥4/6 total AND ≥1/2 Risk Critics**, recording exact dropped seats (`[DEGRADED: missing <Role(s)>]`); halt if below quorum. Strip **model names** (keep **Role names**) before Stage 2 to prevent prestige bias where the synthesizer defers to a flagship label over stronger reasoning; retain the internal `Role -> Model` map privately for `"minutes"` only.
 
 ## Stage 2 — Isolated Flagship Synthesis (1 Seat)
-Run **Board Synthesizer** (*Feynman Clarity, Blue Hat Meta-Control*) in a fresh zero-history flagship context with the neutralized prompt, `[FACTS]`/`[ASSUMPTIONS]`, optional digest, and surviving role-labeled Stage 1 briefs (model names stripped).
+Run **Board Synthesizer** (*Feynman Clarity, Blue Hat Meta-Control*) in a fresh zero-history flagship context with the neutralized prompt, optional `[PROFILE]`, `[FACTS]`/`[ASSUMPTIONS]`, optional digest, and surviving role-labeled Stage 1 briefs (model names stripped).
 
-- **Accountable Discretion (3 Valid Dismissal Grounds):** Full discretion to weigh, adopt, adapt, or dismiss any risk—except every distinct `HIGH` risk must either be resolved by the Verdict/Safeguards or explicitly dismissed using **only** one of 3 valid grounds: **(1)** direct contradiction with a pinned `[FACT]`, **(2)** genuinely cheap and fast reversibility, or **(3)** already neutralized by the Verdict itself. Vague hand-waving (*"manageable with careful monitoring"*) is invalid. Valid example: `Dismissed HIGH risk (Pre-Mortem): [reversible] Feature flag reverts in <1 min with zero data mutation.` Never silently drop a `HIGH` risk.
-- **Safeguards Discipline:** Limit **Safeguards** to 1–3 crisp one-sentence preconditions covering only material risks; omit routine hygiene checklists (e.g., generic firewall, logging, or patching reminders) because they dilute the load-bearing checks a decision-maker must actually verify. Write `None beyond standard execution.` when no material preconditions apply.
-- **Offline Honesty:** If `[ASSUMPTIONS]` contains any `[UNVERIFIED — NO LIVE SEARCH]` item, make verifying those live facts the `Next Test` (or explicitly part of it) rather than presenting unverified numbers as settled.
-- **Option-C Parallel Check:** If adopting a novel Option C that parallel Risk Critics did not directly inspect, verify it against their core constraints, flag any unchecked assumption, and note that `"stress-test option c"` runs a 2-seat check.
-- **Style & Output Boundary:** Concise, simple, minimalistic, plain-English—short sentences, zero filler, no bloated prose. Output **only** the Executive Brief body below (do **not** emit the `BOD | ...` footer; Step 3 computes deduplicated `HIGH` risk counts and appends the footer).
+- **Accountable Discretion (`addressed` vs `dismissed`):** Full discretion to weigh, adopt, adapt, or dismiss any risk—except every distinct critic `HIGH` risk must be accounted for explicitly:
+  - **Addressed (`N addressed`):** The Verdict or Safeguards actively avoid or mitigate the `HIGH` risk.
+  - **Dismissed (`K dismissed`):** The Verdict proceeds *despite* a critic's `HIGH` warning, explicitly overruling it via **only** one of 3 valid grounds: **(1)** `[fact]` (direct contradiction with a pinned `[FACT]`, never `[PROFILE]`), **(2)** `[reversible]` (genuinely cheap and fast undo), or **(3)** `[neutralized]` (a specific structural property of the chosen path already makes the failure mode impossible without extra safeguards). Vague hand-waving (*"manageable with careful monitoring"*) is invalid. Valid example: `Dismissed HIGH risk (Pre-Mortem): [reversible] Feature flag reverts in <1 min with zero data mutation.` Never silently drop a `HIGH` risk.
+- **Confidence & Crux Calibration:** Use `High` only when seats align *and* no unverified private or live input could flip the immediate Verdict; use `Medium`/`Low` when seats meaningfully clash, values dominate, or unverified inputs could flip the Verdict. Keep `**Crux:**` to **one sharp clause naming the single deciding belief or value trade-off** (never a second inventory of missing inputs—missing inputs belong in `Next Test` / `Flip if`).
+- **Safeguards Discipline:** Limit **Safeguards** to `0–3` crisp one-sentence preconditions (**one material risk or gate per item, target ≤25 words, zero comma-chained or parenthetical sub-checklists**); omit routine hygiene checklists (generic firewall, MFA, SSH, logging, monitoring, billing-alert, or patching reminders) because they dilute the load-bearing checks a decision-maker must actually verify. Prefer `None beyond standard execution.` (or at most 1 load-bearing item) when `high-risks: none`.
+- **Offline Honesty & Single-Focus `Next Test`:** Keep `Next Test` to **one** focused highest-VoI action (never a multi-task laundry list). Make verifying `[UNVERIFIED — NO LIVE SEARCH]` live facts the `Next Test` *only* when those facts are the highest-VoI decision bottleneck (e.g., comparing live vendor pricing/rules); otherwise briefly note unverified estimates inline without crowding `Next Test`.
+- **Option-C Parallel Check:** If adopting a novel Option C mechanism not directly inspected by both parallel Risk Critics, verify it against their core constraints and emit the optional `*Option C check:*` line flagging unchecked assumptions and noting `"stress-test option c"`.
+- **Style, Self-Containment & Output Boundary:** Concise, simple, minimalistic, plain-English—short sentences, zero filler, no bloated prose. Make the brief **self-contained** with zero undefined internal labels (never reference bare `Option A`, `Option B`, `Stage 1`, or `C1/C2` without defining them inline). Verify headline ratios, thresholds, and arithmetic are internally consistent. Output **only** the Executive Brief body below (do **not** emit the `BOD | ...` footer; Step 3 computes deduplicated `HIGH` risk counts and appends the footer).
 
 Output strictly this structure:
 
@@ -89,12 +92,14 @@ Output strictly this structure:
 <2–3 concise sentences covering the core rationale, main trade-off, and realistic timeframe when relevant.>
 
 **Safeguards**
-1. <1–3 crisp one-sentence preconditions covering material risks only; write "None beyond standard execution." if clear>
+1. <1–3 crisp one-sentence preconditions (≤25 words each, one material risk/gate per item); write "None beyond standard execution." if clear>
 *(Only when dismissing a critic's HIGH risk: `Dismissed HIGH risk (<Role>): [fact|reversible|neutralized] <1-line reason>`)*
 
-**Crux:** <Single load-bearing belief or value trade-off driving the split — INCLUDE ONLY when Confidence is Medium/Low or seats meaningfully clash; omit on clear aligned High-confidence calls>
+*(Only when adopting a novel Option C not inspected by both Risk Critics: `*Option C check:* <unchecked assumption>; reply "stress-test option c" for a 2-seat check.`)*
 
-**Next Test:** <Single cheapest high-VoI check> | **Flip if:** <observable kill-criterion>
+**Crux:** <Single sharp clause naming the deciding belief or value trade-off — INCLUDE ONLY when Confidence is Medium/Low or seats meaningfully clash; omit on clear aligned High-confidence calls>
+
+**Next Test:** <One focused cheapest high-VoI check> | **Flip if:** <observable kill-criterion>
 
 **Board Takeaways**
 - **Strategist:** <1 crisp line>
@@ -107,12 +112,12 @@ Output strictly this structure:
 
 *(Omit any dropped seat's bullet only if it failed Gate 1 quorum.)*
 
-**Gate 2:** Confirm all required sections are present, **Safeguards** has 1–3 one-sentence material preconditions with no routine hygiene checklist (or `"None beyond standard execution."`), `Crux` is omitted on aligned High-confidence calls, Stage 2 did not emit a duplicate `BOD | ...` footer, output stays concise and minimalistic, and zero `HIGH` risks were silently dropped or hand-waved. Re-run Stage 2 once if violated; if still imperfect, deliver with `[DEGRADED: SYNTHESIS-CHECK]` rather than discarding completed Stage 1 work.
+**Gate 2:** Confirm all required sections are present, **Safeguards** satisfies single-gate ≤25–30w discipline with zero routine hygiene checklists (or `"None beyond standard execution."`), Confidence and pure-`Crux` calibration hold (`Crux` omitted on aligned High-confidence calls), `*Option C check:*` is included if a novel Option C was uninspected by both critics, labels are self-contained (no undefined bare `Option A/B`), headline arithmetic/ratios are internally consistent, Stage 2 did not emit a duplicate `BOD | ...` footer, and zero `HIGH` risks were silently dropped or hand-waved. Re-run Stage 2 once if violated; if still imperfect, deliver with `[DEGRADED: SYNTHESIS-CHECK]` rather than discarding completed Stage 1 work.
 
 ## Step 3 — Deliver, Handoff & Opt-In Follow-Ups
 Reply **only** with:
 1. The verified Executive Brief.
-2. This minimal footer (never include model names or routing info; deduplicate identical `HIGH` risks across critics, where `N` = distinct `HIGH` risks resolved by Verdict/Safeguards and `K` = distinct `HIGH` risks dismissed via one of the 3 valid grounds):
+2. This minimal footer (never include model names or routing info; deduplicate identical `HIGH` risks across critics, where `N` = distinct `HIGH` risks resolved by Verdict/Safeguards and `K` = distinct `HIGH` risks dismissed via one of the 3 valid grounds; `K` must equal the exact number of `Dismissed HIGH risk (...)` lines in the brief):
    `BOD | confidence: <High/Medium/Low> | high-risks: <none | N addressed | N addressed, K dismissed | K dismissed> | Reply "minutes" for full briefs`
    *(Append ` | [DEGRADED: ...]` only if degraded. Write zero log files; retain full Stage 1 briefs and the internal `Role -> Model` map in context/trace.)*
 

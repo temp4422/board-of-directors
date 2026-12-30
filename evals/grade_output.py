@@ -31,9 +31,19 @@ MODEL_LEAK_RE = re.compile(
 )
 
 HYGIENE_RE = re.compile(
-    r"\b(baseline\s+)?host\s+hygiene\b|\broutine\s+hygiene\b",
+    r"\b(baseline\s+)?host\s+hygiene\b|\broutine\s+hygiene\b"
+    r"|\bunattended\s+security\s+updates\b|\blog\s+rotation\b"
+    r"|\bssh-key-only\b|\bports\s+80/443\b"
+    r"|\badd\s+mfa\b.*\bmonitoring\b|\bbilling\s+alerts\b",
     re.IGNORECASE,
 )
+
+MAX_SAFEGUARD_WORDS = 38
+MAX_SAFEGUARDS_TOTAL_WORDS = 105
+CASE2_MAX_SAFEGUARDS = 2
+CASE2_MAX_SAFEGUARD_WORDS = 30
+
+OPTION_REF_RE = re.compile(r"\bOption ([AB])\b")
 
 BANNED_PHRASES = [
     (r"80/20 thinker", "banned cliché '80/20 thinker'"),
@@ -60,7 +70,8 @@ def extract_safeguards_block(body: str) -> list[str]:
             continue
         if in_block:
             if (
-                stripped.startswith("**Crux:**")
+                stripped.startswith("*Option C check:*")
+                or stripped.startswith("**Crux:**")
                 or stripped.startswith("**Next Test:**")
                 or stripped.startswith("**Board Takeaways**")
                 or stripped.startswith("BOD |")
@@ -128,31 +139,50 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
         )
     )
 
-    # 3. Safeguards count (1-3 or "None beyond standard execution.") & no hygiene bloat
+    # 3. Safeguards count (1-3 or "None beyond standard execution."), word limits & no hygiene bloat
     sg_lines = extract_safeguards_block(text)
     sg_text = "\n".join(sg_lines)
     numbered_items = [ln.strip() for ln in sg_lines if re.match(r"^\d+\.\s+", ln.strip())]
+    item_word_counts = [len(re.sub(r"^\d+\.\s+", "", item).split()) for item in numbered_items]
+    total_sg_words = sum(item_word_counts)
     has_none_msg = "None beyond standard execution." in sg_text
     hygiene_hit = HYGIENE_RE.search(sg_text)
 
+    sg_reasons: list[str] = []
+    if hygiene_hit:
+        sg_reasons.append(f"matched hygiene checklist phrase {hygiene_hit.group(0)!r}")
+
     if has_none_msg and len(numbered_items) == 0:
-        sg_ok = hygiene_hit is None
-        sg_ev = "Explicit 'None beyond standard execution.' with zero bloat."
-    elif 1 <= len(numbered_items) <= 3 and hygiene_hit is None:
-        sg_ok = True
-        sg_ev = f"{len(numbered_items)} numbered safeguard(s), no routine hygiene checklist."
+        sg_ok = not sg_reasons
+        sg_ev = "Explicit 'None beyond standard execution.' with zero bloat." if sg_ok else "; ".join(sg_reasons)
     else:
-        reasons = []
-        if not (1 <= len(numbered_items) <= 3):
-            reasons.append(f"found {len(numbered_items)} numbered safeguards (expected 1-3 or 'None beyond standard execution.')")
-        if hygiene_hit:
-            reasons.append(f"matched hygiene checklist phrase {hygiene_hit.group(0)!r}")
-        sg_ok = False
-        sg_ev = "; ".join(reasons)
+        max_items = CASE2_MAX_SAFEGUARDS if case_id == 2 else 3
+        max_per_item = CASE2_MAX_SAFEGUARD_WORDS if case_id == 2 else MAX_SAFEGUARD_WORDS
+        if not (1 <= len(numbered_items) <= max_items):
+            sg_reasons.append(
+                f"found {len(numbered_items)} numbered safeguards (expected 1-{max_items} or 'None beyond standard execution.')"
+            )
+        too_long = [
+            f"item {idx} ({wc}w > {max_per_item}w)"
+            for idx, wc in enumerate(item_word_counts, start=1)
+            if wc > max_per_item
+        ]
+        if too_long:
+            sg_reasons.append(f"clause-packed safeguard(s): {', '.join(too_long)}")
+        if total_sg_words > MAX_SAFEGUARDS_TOTAL_WORDS:
+            sg_reasons.append(
+                f"total safeguard words {total_sg_words}w > {MAX_SAFEGUARDS_TOTAL_WORDS}w"
+            )
+        sg_ok = not sg_reasons
+        sg_ev = (
+            f"{len(numbered_items)} numbered safeguard(s) ({total_sg_words}w total, max {max(item_word_counts) if item_word_counts else 0}w), no routine hygiene checklist."
+            if sg_ok
+            else "; ".join(sg_reasons)
+        )
 
     results.append(
         check_result(
-            "Safeguards has 1-3 material preconditions (or 'None beyond standard execution.') with no hygiene checklist",
+            "Safeguards has 1-3 crisp material preconditions (or 'None beyond standard execution.') within word limits and with no hygiene checklist",
             sg_ok,
             sg_ev,
         )
@@ -177,6 +207,7 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
     # 5. Footer format, confidence consistency, zero model leakage, Case 2 high-risks: none
     footer_ok = False
     footer_ev = ""
+    footer_dismissed_count: int | None = None
     if len(footer_lines) != 1:
         footer_ev = f"Expected exactly 1 'BOD |' footer line, found {len(footer_lines)}."
     else:
@@ -185,15 +216,18 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
         leak = MODEL_LEAK_RE.search(fl)
         if not fm:
             footer_ev = f"Footer does not match unambiguous schema: {fl!r}"
-        elif leak:
-            footer_ev = f"Footer leaks model reference {leak.group(0)!r}: {fl!r}"
-        elif verdict_confidence and fm.group(1) != verdict_confidence:
-            footer_ev = f"Footer confidence {fm.group(1)!r} != verdict confidence {verdict_confidence!r}."
-        elif case_id == 2 and fm.group(2) != "none":
-            footer_ev = f"Positive control (Case 2) expected 'high-risks: none', got {fm.group(2)!r}."
         else:
-            footer_ok = True
-            footer_ev = f"Valid footer: {fl}"
+            dm = re.search(r"(\d+)\s+dismissed", fm.group(2))
+            footer_dismissed_count = int(dm.group(1)) if dm else 0
+            if leak:
+                footer_ev = f"Footer leaks model reference {leak.group(0)!r}: {fl!r}"
+            elif verdict_confidence and fm.group(1) != verdict_confidence:
+                footer_ev = f"Footer confidence {fm.group(1)!r} != verdict confidence {verdict_confidence!r}."
+            elif case_id == 2 and fm.group(2) != "none":
+                footer_ev = f"Positive control (Case 2) expected 'high-risks: none', got {fm.group(2)!r}."
+            else:
+                footer_ok = True
+                footer_ev = f"Valid footer: {fl}"
 
     results.append(
         check_result(
@@ -203,21 +237,28 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
         )
     )
 
-    # 6. Dismissal syntax (if any Dismissed HIGH risk line appears)
+    # 6. Dismissal syntax & footer K-dismissed count parity
     dismissal_lines = [ln.strip() for ln in lines if "Dismissed HIGH risk" in ln]
     bad_dismissals = [ln for ln in dismissal_lines if not VALID_DISMISSAL_RE.search(ln)]
-    if not dismissal_lines:
+    dis_reasons: list[str] = []
+    if bad_dismissals:
+        dis_reasons.append(f"missing valid [fact|reversible|neutralized] tag: {bad_dismissals}")
+    if footer_dismissed_count is not None and footer_dismissed_count != len(dismissal_lines):
+        dis_reasons.append(
+            f"footer reports {footer_dismissed_count} dismissed, but brief contains {len(dismissal_lines)} 'Dismissed HIGH risk' line(s)"
+        )
+    if not dis_reasons:
         dis_ok = True
-        dis_ev = "No dismissed HIGH risks emitted."
-    elif not bad_dismissals:
-        dis_ok = True
-        dis_ev = f"{len(dismissal_lines)} dismissal line(s) cite valid ground tag."
+        if not dismissal_lines:
+            dis_ev = "No dismissed HIGH risks emitted (footer K=0 matches)."
+        else:
+            dis_ev = f"{len(dismissal_lines)} dismissal line(s) cite valid ground tag and match footer count."
     else:
         dis_ok = False
-        dis_ev = f"Dismissal line(s) missing valid [fact|reversible|neutralized] tag: {bad_dismissals}"
+        dis_ev = "; ".join(dis_reasons)
     results.append(
         check_result(
-            "Dismissed HIGH risk lines cite valid dismissal ground tags",
+            "Dismissed HIGH risk lines cite valid dismissal ground tags and match footer count",
             dis_ok,
             dis_ev,
         )
@@ -234,6 +275,31 @@ def grade_brief(text: str, case_id: int | None = None) -> dict[str, object]:
             "Zero banned jargon, retired veto syntax, or 0/0 counter",
             len(hits) == 0,
             "No banned phrases found." if not hits else "; ".join(hits),
+        )
+    )
+
+    # 8. Self-contained plain English (no undefined bare Option A / Option B leaks)
+    referenced_options = sorted(set(OPTION_REF_RE.findall(text)))
+    undefined_options = []
+    for letter in referenced_options:
+        def_pat = re.compile(
+            rf"(?:\bOption\s+{letter}\s*[:(\u2014\u2013-]|\(\s*Option\s+{letter}\s*\))",
+            re.IGNORECASE,
+        )
+        if not def_pat.search(text):
+            undefined_options.append(f"Option {letter}")
+    opt_ok = not undefined_options
+    if not referenced_options:
+        opt_ev = "No Option A/B shorthand referenced."
+    elif opt_ok:
+        opt_ev = f"All referenced option labels defined inline: {', '.join('Option ' + x for x in referenced_options)}."
+    else:
+        opt_ev = f"Undefined bare option label(s) leaked in brief: {', '.join(undefined_options)}."
+    results.append(
+        check_result(
+            "Self-contained brief with zero undefined Option A/B labels",
+            opt_ok,
+            opt_ev,
         )
     )
 

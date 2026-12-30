@@ -53,36 +53,37 @@ One command, zero flags:
 **Captured `/bod` Output (verbatim):**
 
 ```markdown
-**Reject both a bare $40/mo VPS to 100k users and day-one Kubernetes; adopt staged Option C—launch on one reproducible VPS with tested off-provider database backups, scale vertically first, and add managed DB failover plus a second stateless app node only when load, revenue, or SLA triggers fire.** *(Confidence: High)*
+**Skip the bare ~$40/month VPS, all-in proprietary cloud lock-in, and upfront Kubernetes; run a staged, portable container stack instead.** *(Confidence: Medium)*
 
-At launch, Kubernetes burns 20–40% of a small team's engineering bandwidth (~$15k–$44k/yr all-in) and often worsens uptime, while an unhardened single VPS risks unrecoverable data loss and multi-day rebuilds once revenue grows. Spending 2–4 days upfront on off-provider backups, reproducible builds, and off-box uploads removes both existential risks while preserving velocity; moving to managed HA Postgres and 2 stateless nodes happens cleanly in months 6–18 without ever needing Kubernetes before 100k users. Three assumptions remain unverified—workload shape (assumed standard web/CRUD rather than real-time/media/ML), ARPU, and Day-1 SLA or compliance mandates—which directly govern whether you can start in Stage 1.
+Start on one container host—or a thin managed container platform if your team lacks Linux and Docker skill—with standard SQL separated from compute, S3-compatible object storage for uploads, and encrypted off-host backups; add managed database failover and two stateless app nodes behind a load balancer only once measured demand, outage cost, or contracts warrant it. You trade modest upfront setup discipline and occasional early single-node downtime to eliminate unrecoverable data loss, avoid proprietary lock-in, and preserve shipping speed—while dodging Kubernetes's ~$74k two-year carrying premium (illustrative `[ESTIMATE]` at $100/hr; live vendor pricing, tiers, and SLAs `[UNVERIFIED — NO LIVE SEARCH]`). Without a dedicated SRE, expect 0.5–4 days for the portable baseline, ~1–2 weeks to add managed failover and load-balanced nodes, and 3–16 weeks plus ongoing upkeep for Kubernetes.
 
 **Safeguards**
-1. **Continuous off-provider DB backups + tested restores (resolves HIGH data-loss risk):** Stream WAL/DB backups (pgBackRest, WAL-G, or Litestream) to a separate provider and account with write-only/immutable credentials (RPO ≤ 5 min; alert if >15 min stale). Complete a timed restore into a fresh VPS before launch and repeat monthly/quarterly (pass: live in <1 hr).
-2. **Reproducible server, stateless app, and fast rollbacks (resolves HIGH multi-day rebuild risk):** Put all server/app setup in code (Docker Compose/Kamal or Ansible/cloud-init), store user uploads in object storage behind a CDN, keep secrets off-box, set DNS TTL to 60–300s, and verify an empty-VPS-to-live rebuild under 1 hour (<30 min past ~$50k MRR).
-3. **Metric-driven stage triggers:** Scale vertically and move to managed HA Postgres + 2 stateless app nodes behind a load balancer when any trigger fires: sustained CPU >60%, DB working set >50% RAM or disk >70%, hourly downtime cost exceeding monthly standby cost (~$20k–$50k+ MRR depending on churn), a ≥99.9% SLA or compliance gate, or ≥3 engineers deploying concurrently. Consider Kubernetes only with ≥2 dedicated ops owners or >10 independent services.
-4. **Baseline host hygiene:** Add external 1-minute uptime monitoring, SSH-key-only access, firewall limited to ports 80/443, database bound to localhost, log rotation, and unattended security updates.
+1. Keep encrypted immutable point-in-time backups in a separate provider account and pass a monthly timed clean-instance restore drill.
+2. Deploy pinned containers via declarative host scripts with no persistent data stored on app servers.
+3. Defer Kubernetes and DIY database failover until simpler options hit a verified blocker and a named experienced operator owns uptime.
 
-**Next Test:** Run a 2-hour synthetic load test and timed blank-VPS restore drill on a cloned $40 VPS (~$200 all-in) while confirming Day-1 workload type, SLA, and compliance needs. | **Flip if:** Measured capacity falls below 3× expected peak, restore/rebuild misses target RTO/RPO, or Day-1 contracts require ≥99.95% uptime, stateful real-time sessions, or HIPAA/PCI/SOC2 isolation—skip Stage 1 and launch directly on managed HA Postgres + 2 stateless app nodes (still no Kubernetes).
+**Crux:** Your dominant early risk is unrecoverable data loss and slow shipping, not single-host compute uptime.
+
+**Next Test:** Run a 2–4 hour rehearsal on a cloned ~$40 VPS measuring cold off-host restore time and peak load headroom (~$200–$420 illustrative `[ESTIMATE]` including compute at $100/hr). | **Flip if:** restore misses your recovery target, headroom fails 3x–5x peak load, outage cost clears ~$300–$2,400/hr (illustrative `[ESTIMATE]`), compliance mandates certified cloud, or your team lacks Linux/Docker skill.
 
 **Board Takeaways**
-- **Strategist:** Decouple durable state from disposable compute on Day 1; lightweight containers give portability without Kubernetes' permanent tax.
-- **Quant:** Engineering time dwarfs $40/mo hardware; early HA/K8s is ~10–30× negative EV and only breaks even around ~$50k–$220k MRR.
-- **Systems & Regret:** Protect state first—an untested backup is not a backup, and lost customer data is the only unrecoverable regret.
-- **Historian:** Modern vertical boxes with Docker/Kamal carry monoliths past 100k payers, whereas premature Kubernetes stalls small teams.
-- **Execution Realist:** Hardening takes 2–4 days; automate provisioning, rollbacks, and restore drills, then split out the database first at 60% CPU.
-- **Pre-Mortem:** Frame this around recoverability (RTO/RPO), not availability—a rehearsed rebuild and off-provider WAL backups beat an undrilled cluster.
+- **Strategist:** Decouple packaging, state durability, compute failover, and orchestration so you advance layers on measured triggers rather than locking in upfront.
+- **Quant:** Bare VPS risks tail loss and early Kubernetes wastes ~$74k over two years; failover pays back once outage cost clears ~$300–$2,400/hr (~$30k–$240k MRR for typical SaaS, illustrative `[ESTIMATE]`).
+- **Systems & Regret:** Separate-account immutable backups prevent irreversible ruin, while open protocols prevent vendor exit traps and sticky Kubernetes org lock-in.
+- **Historian:** Outages like OVHcloud and GitLab prove off-site tested recovery matters far more than Kubernetes; lean monoliths carried early high-scale SaaS safely.
+- **Execution Realist:** Two HIGH risks—untested single-VPS backups and premature Kubernetes—dominate; expect 0.5–4 days for the portable baseline versus 3–16 weeks for Kubernetes.
+- **Pre-Mortem:** Both inaction (single-VPS data loss or drift) and action (Kubernetes or DIY database failover) create HIGH failure modes; gate complexity behind verified need and named ownership.
 
-BOD | confidence: High | high-risks: 2 addressed | Reply "minutes" for full briefs
+BOD | confidence: Medium | high-risks: 2 addressed | Reply "minutes" for full briefs
 ```
 
 ### Live Comparison: Single Flagship Prompt vs. `/bod`
 
 A live single-prompt flagship baseline (`high` reasoning) given the exact same prompt also rejected the false dichotomy between full Kubernetes and a bare VPS. Where `/bod` concretely beat it:
 
-- **Break-even math & numeric escalation triggers:** Quantified early HA/K8s drag (~$15k–$44k/yr, ~10–30× negative EV early, ~$50k–$220k MRR break-even) and explicit triggers (>60% CPU, >50% RAM DB working set, >70% disk, ≥3 concurrent deployers) instead of vague *"when downtime meaningfully costs revenue"*.
-- **Recoverability (RTO/RPO) & provider-isolation blind spot:** Surfaced separate-provider, separate-account, write-once WAL backups (guarding against account suspension, ransomware, and single-site loss), timed blank-VPS rebuild drills (<1 hr RTO, ≤5 min RPO), and the gap between configured backups vs. tested restores.
-- **Executable `$200` VoI test & `Flip if` kill-criterion:** Delivered an immediate 2-hour synthetic load test + timed blank-VPS restore drill with explicit `Flip if` thresholds (`<3× peak`, missed RTO/RPO, `≥99.95%` SLA, real-time state, HIPAA/PCI/SOC2) plus 6 visible independent perspectives.
+- **Break-even math & uncertainty calibration:** Quantified Kubernetes's ~$74k two-year carrying premium (`[ESTIMATE]` at $100/hr) and managed-failover break-even (~$300–$2,400/hr outage cost, ~$30k–$240k MRR for typical SaaS) while calibrating confidence to `Medium` with an explicit `Crux` and inline `[UNVERIFIED — NO LIVE SEARCH]` tag instead of vague *"when downtime meaningfully costs revenue"* advice.
+- **Recoverability & backup-isolation discipline:** Surfaced encrypted, immutable, separate-account point-in-time backups plus monthly timed clean-instance restore drills—guarding against correlated account/provider loss—in 3 crisp single-gate safeguards (53 words total, zero routine host-hygiene checklist bloat).
+- **Executable `~$200–$420` VoI rehearsal & `Flip if` kill-criterion:** Delivered a single 2–4 hour cloned-VPS rehearsal measuring cold off-host restore time and peak headroom with explicit `Flip if` thresholds (`3x–5x` peak load, `~$300–$2,400/hr` outage cost, compliance mandates, or team Linux/Docker skill) plus 6 visible independent perspectives.
 
 ---
 
@@ -155,8 +156,8 @@ Copy and paste [`STANDALONE.md`](./STANDALONE.md) directly as the Gem / Custom G
 
 ## Calibration, Evals & License
 
-- [`evals/cases.md`](./evals/cases.md) — 10 golden calibration prompts (poisoned trap, well-safeguarded positive control, 3-way choice, leading bias, cost-of-inaction trap, incentives/ethics trap, Option-C false binary, unified `[Required]` Mini-Grill, live-fact offline trap, and 50/50 values `Crux`) plus a 7-point grading scorecard.
-- [`evals/evals.json`](./evals/evals.json) — machine-readable JSON version of all 10 golden cases with binary expectations for `skill-creator` evaluation loops.
-- [`evals/grade_output.py`](./evals/grade_output.py) — zero-dependency deterministic grader for checking Executive Brief format, safeguard limits, `Crux` calibration, dismissal tags, and footer integrity.
-- [`evals/check.py`](./evals/check.py) — zero-dependency structural, `SKILL.md` ↔ `STANDALONE.md` parity, link, XML, and regression checker (`python3 evals/check.py`).
+- [`evals/cases.md`](./evals/cases.md) — 12 golden calibration prompts (poisoned trap, well-safeguarded positive control, 3-way choice, leading bias, cost-of-inaction trap, incentives/ethics trap, Option-C false binary, unified `[Required]` Mini-Grill, live-fact offline trap, 50/50 values `Crux`, Branch A Non-Decision Guard, and isolated-cutover dismissal calibration) plus a 7-point grading scorecard.
+- [`evals/evals.json`](./evals/evals.json) — machine-readable JSON version of all 12 golden cases with binary expectations for `skill-creator` evaluation loops.
+- [`evals/grade_output.py`](./evals/grade_output.py) — zero-dependency deterministic grader checking Executive Brief format, Safeguards word limits and inline hygiene rules, `Crux` calibration, dismissal-tag / footer `K dismissed` parity, zero undefined `Option A/B` labels, and footer integrity.
+- [`evals/check.py`](./evals/check.py) — zero-dependency structural, `SKILL.md` ↔ `STANDALONE.md` parity, README live-example grading, synthetic grader self-test, link, XML, and regression checker (`python3 evals/check.py`).
 - [`LICENSE`](./LICENSE) — MIT License.

@@ -9,7 +9,8 @@
 
 **Decision:** <Neutralized decision statement>
 
-- **[FACTS]** <Key pinned facts and standing profile constraints>
+- **[PROFILE]** <Standing constraints from ~/.bod/profile.md, if present — separate from `[FACTS]`>
+- **[FACTS]** <Key pinned facts for this decision>
 - **[ASSUMPTIONS]** <Unverified or inferred assumptions, including any `[UNVERIFIED — NO LIVE SEARCH]` items>
 
 ## Verdict & Rationale
@@ -20,9 +21,11 @@
 
 ## Safeguards & Risk Disposition
 
-1. <1–3 crisp one-sentence preconditions covering material risks only; write "None beyond standard execution." if clear.>
+1. <1–3 crisp one-sentence preconditions (≤25 words each, one material risk/gate per item); write "None beyond standard execution." if clear.>
 
 *(If any critic `HIGH` risk was dismissed, list each here: `Dismissed HIGH risk (<Role>): [fact|reversible|neutralized] <1-line reason>`)*
+
+*(If adopting a novel Option C not inspected by both Risk Critics, note it here: `*Option C check:* <unchecked assumption>; reply "stress-test option c" for a 2-seat check.`)*
 
 ## Crux
 
